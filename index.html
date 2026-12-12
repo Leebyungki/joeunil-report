@@ -91,7 +91,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 7</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 8</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -135,7 +135,7 @@
   <p id="ovMsg"></p>
   <div class="acts">
     <button id="dl">다시 저장</button>
-    <a id="kakao" href="intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end">카카오톡 열기</a>
+    <button id="share">공유</button>
     <button id="close">닫기</button>
   </div>
   </div>
@@ -682,6 +682,18 @@ async function downloadAll(){
   }
 }
 $('#dl').onclick = downloadAll;
+let sharing = false;   // 공유 창이 열려 있는 동안 다시 부르지 않음
+$('#share').onclick = async () => {
+  if(sharing) return;
+  sharing = true;
+  try{
+    const files = out.map(o => o.share);
+    if(!navigator.canShare || !navigator.canShare({files})) throw new Error('unsupported');
+    await navigator.share({files});
+  }catch(e){
+    if(e.name !== 'AbortError') $('#ovMsg').textContent = `바로 공유가 안 됩니다(${e.name}). 저장된 사진을 갤러리에서 열어 공유해 주세요.`;
+  }finally{ sharing = false; }
+};
 $('#save').onclick = () => { $('#choose').style.display = 'flex'; };
 $('#choose').onclick = e => {
   $('#choose').style.display = 'none';
@@ -696,11 +708,18 @@ async function saveImage(kind){
     const list = render(kind);
     const toJpg = (cv, q) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
     const blobs = await Promise.all(list.map(cv => toJpg(cv, .92)));
+    const small = await Promise.all(list.map(cv => {
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = Math.round(cv.height * 1080 / cv.width);
+      c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+      return toJpg(c, .9);
+    }));
     if(blobs.some(b => !b)) throw new Error('empty');
     out.forEach(o => URL.revokeObjectURL(o.url));
-    out = blobs.map((b,i) => { const file = new File([b], `${base}_${kind === 'sum' ? '고객용' : '블로그용'}.jpg`, {type:'image/jpeg'}); return {file, url:URL.createObjectURL(file)}; });
+    out = blobs.map((b,i) => { const file = new File([b], `${base}_${kind === 'sum' ? '고객용' : '블로그용'}.jpg`, {type:'image/jpeg'}); const share = new File([small[i]], `joeunil_${kind}_${d.getTime()}_${i+1}.jpg`, {type:'image/jpeg'});
+      return {file, share, url:URL.createObjectURL(file)}; });
     $('#outImgs').replaceChildren(...out.map((o,i) => { const im = new Image(); im.src = o.url; im.alt = `리포트 ${i+1}쪽`; return im; }));
-    $('#ovMsg').innerHTML = '갤러리에 저장했습니다. 카카오톡 대화방에서 <b>+ → 앨범</b>을 눌러 <b>맨 앞 사진</b>을 보내세요.' + (fontsOk ? '' : '<br>글꼴을 받지 못해 기본 글꼴로 만들었습니다.');
+    $('#ovMsg').innerHTML = '갤러리에 저장했습니다. <b>공유</b>를 누르면 카카오톡·당근·텔레그램으로 보낼 수 있습니다.' + (fontsOk ? '' : '<br>글꼴을 받지 못해 기본 글꼴로 만들었습니다.');
     $('#overlay').style.display = 'block';
     $('#overlay').scrollTop = 0;
     await downloadAll();
