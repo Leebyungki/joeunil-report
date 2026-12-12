@@ -59,7 +59,9 @@
   #overlay{display:none;position:fixed;inset:0;background:#000d;z-index:10;overflow:auto;padding:14px;text-align:center}
   #overlay p{color:#fff;margin-bottom:10px;line-height:1.5}
   #overlay img{width:100%;max-width:560px}
-  #overlay button{margin:10px;font:inherit;padding:12px 28px;border-radius:10px;border:0}
+  #overlay .acts{display:flex;gap:8px;max-width:560px;margin:0 auto 12px}
+  #overlay .acts>*{flex:1;font:inherit;font-weight:700;padding:14px 6px;border-radius:12px;border:0;background:#fff;color:var(--ink);text-decoration:none}
+  #overlay #dl{background:var(--o);color:#fff}
 </style>
 </head>
 <body>
@@ -95,9 +97,13 @@
 </footer>
 
 <div id="overlay">
-  <p>아래 이미지를 <b>길게 눌러</b> 저장하세요.</p>
+  <p id="ovMsg"></p>
+  <div class="acts">
+    <a id="dl">다시 저장</a>
+    <button id="share">카톡 등 공유</button>
+    <button id="close">닫기</button>
+  </div>
   <img id="outImg" alt="완성된 리포트">
-  <br><button id="close">닫기</button>
 </div>
 
 <script>
@@ -478,23 +484,28 @@ function show(view){
 }
 $('#tabEdit').onclick = () => show(false);
 $('#tabView').onclick = () => show(true);
-function showOverlay(url){ $('#outImg').src = url; $('#overlay').style.display = 'block'; }
+let out = null;   // 마지막으로 만든 이미지 {url, file}
 $('#close').onclick = () => $('#overlay').style.display = 'none';
+$('#share').onclick = async () => {
+  try{
+    if(!navigator.canShare || !navigator.canShare({files:[out.file]})) throw new Error('unsupported');
+    await navigator.share({files:[out.file]});
+  }catch(e){
+    if(e.name !== 'AbortError') $('#ovMsg').textContent = '이 핸드폰에서는 바로 공유할 수 없습니다. 저장한 뒤 갤러리에서 보내 주세요.';
+  }
+};
 $('#save').onclick = () => {
-  render().toBlob(async blob => {
+  render().toBlob(blob => {
     if(!blob){ alert('이미지를 만들지 못했습니다.'); return; }
     const d = new Date(), pad = n => String(n).padStart(2,'0');
-    const name = `좋은일홈케어_${state.region.replace(/\s+/g,'')}_${state.product.replace(/\s+/g,'')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.jpg`;
-    const file = new File([blob], name, {type:'image/jpeg'});
-    const touch = matchMedia('(pointer:coarse)').matches;
-    if(touch && navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file]}); return; }
-      catch(e){ if(e.name === 'AbortError') return; }
-    }
-    if(touch){ showOverlay($('#cv').toDataURL('image/jpeg', .92)); return; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    const name = `좋은일홈케어_${state.region.replace(/\s+/g,'')}_${state.product.replace(/\s+/g,'')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.jpg`;
+    if(out) URL.revokeObjectURL(out.url);
+    out = {url:URL.createObjectURL(blob), file:new File([blob], name, {type:'image/jpeg'})};
+    const dl = $('#dl'); dl.href = out.url; dl.download = name;
+    $('#outImg').src = out.url;
+    $('#ovMsg').innerHTML = '저장을 시작했습니다. <b>갤러리의 Download 앨범</b>에서 확인하세요.<br>없으면 아래 <b>다시 저장</b>을 눌러 주세요.';
+    $('#overlay').style.display = 'block';
+    dl.click();
   }, 'image/jpeg', .92);
 };
 $('#reset').onclick = () => {
