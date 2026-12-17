@@ -91,7 +91,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 8</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 10</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -150,7 +150,7 @@ const BASIC = [
   ['title2','제목 둘째 줄'],
   ['model','시공 기종 (브랜드를 덧붙여도 됩니다)'],
   ['scope','시공 범위'],
-  ['note','고객에게 한마디 (고객용 1장에 표시, 비워도 됩니다)'],
+  ['note','고객에게 한마디 (비우면 감사 인사가 자동으로 들어갑니다)'],
 ];
 const CONTACT = [
   ['phone','전화번호 (두 개 이상은 쉼표로 구분)'],
@@ -161,39 +161,39 @@ const COMMON = {region:'서울 마포구', phone:'010-4721-0969, 010-9390-7057',
 const TITLES = ['보양 및 셋팅','필터 세척','드레인 세척','송풍팬 세척','조립 완료'];
 const TWO = [false,true,true,true,false];
 const LABELS = {0:'작업 준비', 4:'완료 (COMPLETED)'};
-const END = '분해했던 모든 부품을 조립한 후 정상 작동, 냉방 풍량, 배수 상태를 *최종 점검*';
+const END = '모든 부품을 제자리에 조립하고 *시원한 바람과 배수 상태까지 직접 확인*한 뒤 마무리했어요';
 const TYPES = [
   {tab:'시스템(4way)', product:'시스템 에어컨', count:'4', model:'천장형 4way 시스템 에어컨',
    tags:'#마포구에어컨청소 #시스템에어컨청소 #4way에어컨청소 #에어컨분해세척 #좋은일홈케어',
    desc:[
-    '천장 주변과 바닥·가구를 *비닐로 꼼꼼히 보양*하고 오수받이와 *고압 세척 장비*를 셋팅',
-    '전면 패널에서 분리한 필터의 먼지와 이물질을 *고압 세척*하여 공기 순환 및 *냉방 효율 복원*',
-    '드레인판을 분리해 고인 물때와 *곰팡이를 제거*하고 살균 소독하여 *누수와 악취 예방*',
-    '바람을 만드는 터보팬을 분리해 날개 사이에 쌓인 먼지와 곰팡이를 *고압 세척*',
+    '댁에 먼지 한 톨 튀지 않도록 *천장·바닥·가구를 꼼꼼히 덮고* 안전하게 작업을 준비했어요',
+    '공기가 지나는 길목, 필터의 묵은 먼지를 *깨끗이 씻어* *시원하고 상쾌한 바람*이 나와요',
+    '고인 물때와 *곰팡이를 말끔히 씻고* 살균해서 *물 샘과 냄새 걱정*을 덜어드려요',
+    '바람을 만드는 팬 날개 사이사이 낀 먼지와 곰팡이를 *하나하나 씻어내* 맑은 바람을 되찾았어요',
     END]},
   {tab:'스탠드', product:'스탠드 에어컨', count:'1', model:'가정용 스탠드 에어컨',
    tags:'#마포구에어컨청소 #스탠드에어컨청소 #에어컨분해세척 #좋은일홈케어',
    desc:[
-    '바닥과 주변 가구를 비닐로 보양하고 제품을 분해할 작업 공간과 세척 장비를 셋팅',
-    '흡입구 필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 *냉방 효율 복원*',
-    '냉각핀 아래 드레인판의 물때와 *곰팡이를 제거*하고 배수 통로를 *살균 소독*',
-    '송풍팬(시로코팬)을 분리해 날개에 붙은 먼지와 곰팡이를 *고압 세척*하여 *냄새 제거*',
+    '바닥과 주변 가구를 *정성껏 덮어* 집이 더러워지지 않게 준비했어요',
+    '흡입구 필터에 쌓인 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오게 했어요',
+    '냉각핀 아래 물받이의 *물때·곰팡이를 씻고* 배수 통로까지 *살균*해 냄새 걱정을 덜었어요',
+    '송풍팬 날개에 붙은 먼지와 곰팡이를 *꼼꼼히 씻어* *냄새 없는 맑은 바람*을 되찾았어요',
     END]},
   {tab:'벽걸이', product:'벽걸이 에어컨', count:'1', model:'벽걸이 에어컨',
    tags:'#마포구에어컨청소 #벽걸이에어컨청소 #에어컨분해세척 #좋은일홈케어',
    desc:[
-    '벽면·침구·가구를 비닐로 보양하고 에어컨 아래에 *오수받이 커버*를 설치',
-    '필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 *냉방 효율 복원*',
-    '드레인판을 분리해 물때와 *곰팡이를 제거*하고 살균 소독하여 *물 샘과 악취 예방*',
-    '원통형 크로스팬(송풍팬) 날개 사이사이의 *곰팡이와 먼지를 고압 세척*',
+    '벽과 침구, 가구를 *꼼꼼히 덮고* 에어컨 아래에 *물받이 커버*를 설치해 집을 지켰어요',
+    '필터의 묵은 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오게 했어요',
+    '물받이의 물때와 *곰팡이를 씻고* 살균해서 *물 샘과 냄새 걱정*을 덜어드려요',
+    '바람 나오는 크로스팬 날개 사이사이 *곰팡이와 먼지를 정성껏 씻어냈어요*',
     END]},
   {tab:'상업용 스탠드', product:'상업용 스탠드 에어컨', count:'1', model:'상업용 대형 스탠드 에어컨',
    tags:'#마포구에어컨청소 #상업용에어컨청소 #스탠드에어컨청소 #에어컨분해세척 #좋은일홈케어',
    desc:[
-    '매장 바닥·집기·진열품을 비닐로 보양하고 대형 장비 세척을 위한 *작업 구역*을 셋팅',
-    '대형 흡입 필터에 누적된 먼지와 기름때를 *고압 세척*하여 *냉방 효율 복원*',
-    '대용량 응축수가 고이는 드레인판의 슬라임과 물때를 제거하고 *살균 소독*',
-    '대형 송풍팬을 분해해 두껍게 쌓인 먼지와 곰팡이를 *고압 세척*하여 *풍량 회복*',
+    '매장 바닥과 집기, 진열품을 *꼼꼼히 덮어* 영업에 지장 없게 작업 구역을 준비했어요',
+    '대형 필터에 쌓인 먼지와 기름때를 *깨끗이 씻어* *시원한 매장 공기*를 되찾았어요',
+    '응축수가 고이는 물받이의 물때와 슬라임을 *씻고 살균*해서 *악취와 누수 걱정*을 덜었어요',
+    '대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 *씻어내* *풍량을 되살렸어요*',
     END]},
 ];
 /* 블로그 QR: https://blog.naver.com/happyangel17 */
@@ -242,7 +242,8 @@ const loadImg = url => new Promise((ok,no) => { const i = new Image(); i.onload 
 async function setPhoto(key, url){
   photos[key] = {url, img: await loadImg(url)};
 }
-async function addPhoto(key, file){
+async function addPhoto(key, file, v){
+  /* v 가 없고 AI 가 이미 준비돼 있으면 오염 상태를 읽는다 */
   const tmp = URL.createObjectURL(file);
   try{
     const img = await loadImg(tmp);
@@ -253,12 +254,14 @@ async function addPhoto(key, file){
     const url = c.toDataURL('image/jpeg', .88);
     await setPhoto(key, url);
     if(db) store().put(url, key);
+    if(typeof ai === 'function'){ try{ await setCond(key, await ai(url)); }catch(e){} }
   }catch(e){
     alert('이 사진은 열 수 없습니다. 다른 사진(JPG)을 골라 주세요.');
   }finally{ URL.revokeObjectURL(tmp); }
 }
 function removePhoto(key){
   delete photos[key];
+  if(data.cond) delete data.cond[key];
   if(db) store().delete(key);
 }
 
@@ -309,8 +312,6 @@ function buildSteps(){
     else ph.append(slot(pkey(i+'-0'), LABELS[i] || '사진',''));
     sec.append(seg, ph);
     field(sec, s, 'desc', '사진 설명 (*별표* 사이는 형광펜)', 'area');
-    field(sec, s, 'short', '고객용 한 줄 (비우면 자동)');
-    field(sec, s, 'comment', '코멘트 (블로그용 상세에 표시)', 'area');
     wrap.append(sec);
   });
 }
@@ -467,7 +468,7 @@ function stepHeight(ctx, st, ph){
   font(ctx,33);
   const desc = st.desc.trim() ? rich(ctx,st.desc.trim(),737) : [];
   font(ctx,32,700);
-  const com = st.comment.trim() ? rich(ctx,st.comment.trim(),693) : [];
+  const com = [];
   const h = 108 + ph + (desc.length ? 20 + desc.length*50 : 0) + (com.length ? 18 + 66 + com.length*48 : 0) + 26;
   return {desc, com, h};
 }
@@ -512,15 +513,20 @@ function step(ctx, i, y, ph){
 }
 function ending(ctx, y){
   const s = state;
-  const points = ['*곰팡이·세균 제거*로 쾌적한 공기','냉난방 효율 상승, *전기세 절감*','수명 연장, *누수·고장 예방*'];
-  card(ctx,y,300);
-  head(ctx,36); text(ctx,'정기 분해세척이 필요한 이유',56,y+68,INK);
-  points.forEach((p,n) => {
-    const py = y + 140 + n*60;
+  const points = ['*곰팡이·세균*이 줄어 우리 가족이 *더 맑은 공기*를 마셔요','냉방이 잘 되어 *전기요금*이 *아껴져요*','*물 샘·고장*을 미리 막아 *오래, 안심하고* 쓸 수 있어요'];
+  font(ctx,33);
+  const items = points.map(p => rich(ctx,p,640));
+  const rh = items.reduce((a,l) => a + l.length*46 + 24, 0), ch = 130 + rh + 76;
+  card(ctx,y,ch);
+  head(ctx,36); text(ctx,'왜 정기적으로 씻어야 할까요?',56,y+68,INK);
+  let py = y + 140;
+  items.forEach((ls,n) => {
     icon(ctx,n,58,py-2);
-    font(ctx,33); richLine(ctx,rich(ctx,p,680)[0],108,py+10,33,'#2f2c29');
+    ls.forEach((l,k) => richLine(ctx,l,108,py+10+k*46,33,'#2f2c29'));
+    py += ls.length*46 + 24;
   });
-  y += 326;
+  head(ctx,30); text(ctx,'시원한 여름, 건강한 공기를 지켜드릴게요',W/2,y+ch-30,O,'center');
+  y += ch + 26;
 
   font(ctx,31,700);
   const area = s.area.trim() ? rich(ctx,s.area.trim(),745) : [];
@@ -543,7 +549,7 @@ function ending(ctx, y){
   ctx.fillStyle = '#000';
   QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(qx+(i+4)*M, qy+(j+4)*M, M, M); }));
   font(ctx,23,700); text(ctx,'블로그 바로가기',qx+qr/2,qy+qr+24,'#6b5a4c','center');
-  return y + h + 30;
+  return y + h + 150;
 }
 
 /* 블로그용 상세: 모든 내용을 긴 한 장으로 */
@@ -554,9 +560,20 @@ function paintLong(ctx){
 }
 
 /* 고객용 1장: 핸드폰 한 화면에 전·후가 모두 들어오게 */
-const SHORTS = [['필터','*묵은 먼지* 말끔히 제거'], ['드레인','*곰팡이·물때* 제거와 살균'], ['송풍팬','*송풍팬 먼지·냄새* 제거'],
-  ['패널','*날개 곰팡이* 말끔히 제거'], ['열교환','*냉각핀 오염* 고압 세척'], ['보양','*꼼꼼한 보양*'], ['조립','*조립·작동 점검* 완료']];
-const shortText = st => (st.short || '').trim() || (SHORTS.find(([k]) => st.title.includes(k)) || [,''])[1];
+const SHORTS = [['필터','*묵은 먼지*를 씻어 바람이 상쾌해요'], ['드레인','*곰팡이·물때* 없애 냄새 걱정 끝'], ['송풍팬','*바람 속 먼지·냄새*를 씻어냈어요'],
+  ['패널','*날개 곰팡이*까지 말끔히 씻었어요'], ['열교환','*냉각핀 속 오염*까지 깨끗이 씻었어요'], ['보양','*꼼꼼한 보양*'], ['조립','*작동 점검*까지 마쳤어요']];
+const NOTE0 = '*내 집처럼* 정성껏 씻었습니다. 감사합니다';
+const LINES = {
+  '필터':{dust:'*묵은 먼지*를 말끔히 씻어냈어요', mold:'*곰팡이*까지 씻어 위생적으로 되살렸어요', grime:'*찌든 때*까지 깨끗이 씻었어요', slime:'*끈적한 오염*까지 말끔히 씻었어요'},
+  '드레인':{mold:'*곰팡이·물때*를 없애 냄새 걱정 끝', slime:'*끈적한 물때*를 씻어 냄새 걱정 끝', dust:'*쌓인 먼지·물때*를 씻어냈어요', grime:'*찌든 물때*를 깨끗이 씻었어요'},
+  '송풍팬':{mold:'*팬 곰팡이*를 씻어 바람이 맑아졌어요', dust:'*쌓인 먼지*를 씻어 풍량이 살아났어요', grime:'*찌든 때*를 씻어 바람이 맑아졌어요', slime:'*끈적한 오염*을 씻어 냄새를 잡았어요'},
+  '패널':{mold:'*날개 곰팡이*까지 말끔히 씻었어요', dust:'*날개 먼지*까지 깨끗이 씻었어요', grime:'*찌든 때*까지 말끔히 씻었어요', slime:'*끈적한 오염*까지 씻었어요'},
+  '열교환':{mold:'*냉각핀 곰팡이*까지 깨끗이 씻었어요', dust:'*냉각핀 먼지*까지 깨끗이 씻었어요', grime:'*냉각핀 찌든 때*까지 깨끗이 씻었어요', slime:'*냉각핀 오염*까지 깨끗이 씻었어요'}};
+const shortText = (st,i) => {
+  const hit = SHORTS.find(([k]) => st.title.includes(k)) || [,''];
+  const c = data.cond && data.cond[pkey(i+'-0')];
+  return (LINES[hit[0]] && LINES[hit[0]][c]) || hit[1];
+};
 const SUM_H = 1800;
 function paintSummary(ctx){
   const s = state;
@@ -580,7 +597,7 @@ function paintSummary(ctx){
   y += 30;
 
   font(ctx,30,800);
-  const note = (s.note || '').trim() ? rich(ctx,s.note.trim(),745).slice(0,3) : [];
+  const note = rich(ctx,(s.note || '').trim() || NOTE0,745).slice(0,3);
   const noteH = note.length ? 34 + note.length*44 + 14 : 0;
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
   const M = 4, qr = (QR.length+8)*M;
@@ -588,7 +605,7 @@ function paintSummary(ctx){
 
   /* 남는 높이를 사진에 나눠 준다 */
   const oneRows = Math.ceil(ones.length/2);
-  const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 24;
+  const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 150;
   const unit = (SUM_H - fixed) / (pairs.length + oneRows*.8 || 1);
   const ph = Math.max(230, Math.min(400, Math.floor(unit))), oh = Math.floor(ph*.8);
 
@@ -601,8 +618,8 @@ function paintSummary(ctx){
     text(ctx,title,48,y+42,INK);
     const tw = ctx.measureText(title).width;
     font(ctx,30,800);
-    while(ctx.measureText(shortText(st).replace(/\*/g,'')).width > 735-tw && fs > 20) font(ctx,--fs,800);
-    const line = rich(ctx,shortText(st),735-tw)[0] || [];
+    while(ctx.measureText(shortText(st,i).replace(/\*/g,'')).width > 735-tw && fs > 20) font(ctx,--fs,800);
+    const line = rich(ctx,shortText(st,i),735-tw)[0] || [];
     richLine(ctx,line, 809 - ctx.measureText(line.map(x => x.c).join('')).width, y+42, fs, '#2f2c29');
     photo(ctx,pkey(i+'-0'),40,y+58,381,ph-6,'전','#55504b');
     photo(ctx,pkey(i+'-1'),436,y+58,381,ph-6,'후',O);
@@ -633,7 +650,7 @@ function paintSummary(ctx){
   ctx.fillStyle = '#000';
   QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(qx+(i+4)*M, qy+(j+4)*M, M, M); }));
   font(ctx,19,700); text(ctx,'블로그 바로가기',qx+qr/2,qy+qr+22,'#fff','center');
-  return y + footH + 24;
+  return y + footH + 150;
 }
 
 let mode = 'sum';   // 'sum' 고객용 1장, 'long' 블로그용 상세
@@ -748,8 +765,8 @@ const SEED = {l:'filter-b panel-b drain-a panel-b panel-b etc etc drain-b panel-
 const PARTS = {
   cover:{name:'보양'}, filter:{name:'필터', title:'필터 세척'}, drain:{name:'드레인판', title:'드레인 세척'},
   fan:{name:'송풍팬', title:'송풍팬 세척'},
-  panel:{name:'패널 날개', title:'패널 날개 세척', desc:'패널과 송풍구 날개에 번진 곰팡이를 분해 *고압 세척*하여 *깨끗하게 복원*'},
-  coil:{name:'열교환기', title:'열교환기(냉각핀) 세척', desc:'냉각핀 사이에 낀 곰팡이와 오염물을 *고압 세척*하여 *냉방 효율 복원*'},
+  panel:{name:'패널 날개', title:'패널 날개 세척', desc:'패널과 송풍구 날개에 번진 *곰팡이를 꼼꼼히 씻어* 깨끗하게 되살렸어요'},
+  coil:{name:'열교환기', title:'열교환기(냉각핀) 세척', desc:'냉각핀 사이 낀 곰팡이와 오염을 *고압으로 씻어* *시원함을 되찾았어요*'},
   done:{name:'조립 완료'},
 };
 const CATS = [['cover','보양'],
@@ -778,6 +795,24 @@ function classify(v){
   const share = w / Object.values(vote).reduce((a,b) => a+b, 0);
   const top = Math.max(...near.filter(n => n.l === label).map(n => n.s));
   return {label, score:share*top, sure:share > .6 && top > .85};
+}
+/* 사진 속 오염 상태(곰팡이·먼지·물때·찌든 때) 판별: 글자 설명을 미리 특징값으로 바꿔 둔 것 */
+const CONDB64 = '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';
+const CONDK = ['mold','dust','slime','grime'];
+let condV = null;
+function condOf(v){
+  if(!condV){
+    const bytes = Uint8Array.from(atob(CONDB64), c => c.charCodeAt(0));
+    condV = CONDK.map((k,i) => unit(Array.from(new Int8Array(bytes.buffer, i*512, 512))));
+  }
+  const s = condV.map(c => c.reduce((a,x,i) => a + x*v[i], 0));
+  const e = s.map(x => Math.exp(x*100)), sum = e.reduce((a,b) => a+b);
+  const p = e.map(x => x/sum), i = p.indexOf(Math.max(...p));
+  return p[i] > .5 ? CONDK[i] : '';
+}
+async function setCond(key, v){
+  data.cond = data.cond || {};
+  data.cond[key] = condOf(v); persist();
 }
 async function loadAI(say){
   if(ai) return ai;
@@ -848,6 +883,7 @@ async function applyBatch(say){
       const key = pkey(i+'-'+j);
       await setPhoto(key, x.url);
       if(db) store().put(x.url, key);
+      if(x.v) await setCond(key, x.v);
     }
   }
   data.forms[data.type].steps = steps; persist();
@@ -898,12 +934,15 @@ function setupAI(){
   };
 }
 
+const OLDMAP = {"천장 주변과 바닥·가구를 비닐로 꼼꼼히 보양하고 오수받이와 고압 세척 장비를 셋팅": "댁에 먼지 한 톨 튀지 않도록 *천장·바닥·가구를 꼼꼼히 덮고* 안전하게 작업을 준비했어요", "전면 패널에서 분리한 필터의 먼지와 이물질을 고압 세척하여 공기 순환 및 냉방 효율 복원": "공기가 지나는 길목, 필터의 묵은 먼지를 *깨끗이 씻어* *시원하고 상쾌한 바람*이 나와요", "드레인판을 분리해 고인 물때와 곰팡이를 제거하고 살균 소독하여 누수와 악취 예방": "고인 물때와 *곰팡이를 말끔히 씻고* 살균해서 *물 샘과 냄새 걱정*을 덜어드려요", "바람을 만드는 터보팬을 분리해 날개 사이에 쌓인 먼지와 곰팡이를 고압 세척": "바람을 만드는 팬 날개 사이사이 낀 먼지와 곰팡이를 *하나하나 씻어내* 맑은 바람을 되찾았어요", "바닥과 주변 가구를 비닐로 보양하고 제품을 분해할 작업 공간과 세척 장비를 셋팅": "바닥과 주변 가구를 *정성껏 덮어* 집이 더러워지지 않게 준비했어요", "흡입구 필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 냉방 효율 복원": "흡입구 필터에 쌓인 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오게 했어요", "냉각핀 아래 드레인판의 물때와 곰팡이를 제거하고 배수 통로를 살균 소독": "냉각핀 아래 물받이의 *물때·곰팡이를 씻고* 배수 통로까지 *살균*해 냄새 걱정을 덜었어요", "송풍팬(시로코팬)을 분리해 날개에 붙은 먼지와 곰팡이를 고압 세척하여 냄새 제거": "송풍팬 날개에 붙은 먼지와 곰팡이를 *꼼꼼히 씻어* *냄새 없는 맑은 바람*을 되찾았어요", "벽면·침구·가구를 비닐로 보양하고 에어컨 아래에 오수받이 커버를 설치": "벽과 침구, 가구를 *꼼꼼히 덮고* 에어컨 아래에 *물받이 커버*를 설치해 집을 지켰어요", "필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 냉방 효율 복원": "필터의 묵은 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오게 했어요", "드레인판을 분리해 물때와 곰팡이를 제거하고 살균 소독하여 물 샘과 악취 예방": "물받이의 물때와 *곰팡이를 씻고* 살균해서 *물 샘과 냄새 걱정*을 덜어드려요", "원통형 크로스팬(송풍팬) 날개 사이사이의 곰팡이와 먼지를 고압 세척": "바람 나오는 크로스팬 날개 사이사이 *곰팡이와 먼지를 정성껏 씻어냈어요*", "매장 바닥·집기·진열품을 비닐로 보양하고 대형 장비 세척을 위한 작업 구역을 셋팅": "매장 바닥과 집기, 진열품을 *꼼꼼히 덮어* 영업에 지장 없게 작업 구역을 준비했어요", "대형 흡입 필터에 누적된 먼지와 기름때를 고압 세척하여 냉방 효율 복원": "대형 필터에 쌓인 먼지와 기름때를 *깨끗이 씻어* *시원한 매장 공기*를 되찾았어요", "대용량 응축수가 고이는 드레인판의 슬라임과 물때를 제거하고 살균 소독": "응축수가 고이는 물받이의 물때와 슬라임을 *씻고 살균*해서 *악취와 누수 걱정*을 덜었어요", "대형 송풍팬을 분해해 두껍게 쌓인 먼지와 곰팡이를 고압 세척하여 풍량 회복": "대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 *씻어내* *풍량을 되살렸어요*", "분해했던 모든 부품을 조립한 후 정상 작동, 냉방 풍량, 배수 상태를 최종 점검": "모든 부품을 제자리에 조립하고 *시원한 바람과 배수 상태까지 직접 확인*한 뒤 마무리했어요", "패널과 송풍구 날개에 번진 곰팡이를 분해 고압 세척하여 깨끗하게 복원": "패널과 송풍구 날개에 번진 *곰팡이를 꼼꼼히 씻어* 깨끗하게 되살렸어요", "냉각핀 사이에 낀 곰팡이와 오염물을 고압 세척하여 냉방 효율 복원": "냉각핀 사이 낀 곰팡이와 오염을 *고압으로 씻어* *시원함을 되찾았어요*"};
 function upgradeText(){
   data.forms.forEach((f,i) => {
     const marked = [...defaults(i).steps.map(x => x.desc), PARTS.panel.desc, PARTS.coil.desc];
     f.steps.forEach(st => {
       const hit = marked.find(m => m.replace(/\*/g,'') === st.desc);
       if(hit) st.desc = hit;
+      const nw = OLDMAP[(st.desc||'').replace(/\*/g,'')];
+      if(nw) st.desc = nw;
     });
   });
   persist();
