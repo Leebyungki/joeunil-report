@@ -91,7 +91,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 11</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 12</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -419,6 +419,14 @@ function card(ctx,y,h){
   box(ctx,28,y,801,h,26,'#fff');
   ctx.restore();
 }
+function drawQR(ctx,x,y,M){
+  const q = (QR.length+8)*M;
+  box(ctx,x,y,q,q,10,'#fff');
+  ctx.save(); ctx.strokeStyle = '#eadfd5'; ctx.lineWidth = 2; rr(ctx,x,y,q,q,10); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#000';
+  QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(x+(i+4)*M, y+(j+4)*M, M, M); }));
+  return q;
+}
 function icon(ctx,kind,x,y){
   ctx.save(); ctx.translate(x,y); ctx.scale(1.8,1.8);
   ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
@@ -439,14 +447,9 @@ function cover(ctx){
   let y = 34;
   head(ctx,30);
   const a = '좋은일홈케어', pw = ctx.measureText(a).width + 60;
-  box(ctx,(W-pw)/2-60,y,pw,58,29,O);
-  text(ctx,a,W/2-60,y+41,'#fff','center');
-  const qm = 3, qs = (QR.length+8)*qm, qx0 = W-28-qs, qy0 = 20;
-  box(ctx,qx0,qy0,qs,qs,10,'#fff');
-  ctx.fillStyle = '#000';
-  QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(qx0+(i+4)*qm, qy0+(j+4)*qm, qm, qm); }));
-  font(ctx,21,800); text(ctx,'블로그',qx0-14,qy0+qs/2-2,'#6b5a4c','right'); text(ctx,'바로가기 ▶',qx0-14,qy0+qs/2+26,O,'right');
-  y += 177;
+  box(ctx,(W-pw)/2,y,pw,58,29,O);
+  text(ctx,a,W/2,y+41,'#fff','center');
+  y += 126;
   const t1 = `${s.region} ${s.product}` + (s.count ? `(${s.count}대)` : '');
   [t1, s.title2].forEach((t,n) => {
     let size = 56;
@@ -519,42 +522,40 @@ function step(ctx, i, y, ph){
 function ending(ctx, y){
   const s = state;
   const points = [['*곰팡이·세균*이 줄어들어','가족 모두 *맑은 공기*를 마십니다'],['냉방이 잘 되어','*전기요금*이 *절약*됩니다'],['*물 샘·고장*을 미리 막아','*오래 안심*하고 쓰실 수 있습니다']];
-  font(ctx,33,700);
+  font(ctx,31,700);
   const items = points.map(ls => ls.map(l => rich(ctx,l,9999)[0]));
-  const rh = items.reduce((a,l) => a + l.length*48 + 26, 0), ch = 126 + rh + 82;
+  const rh = items.reduce((a,l) => a + l.length*46 + 28, 0), ch = 126 + rh + 76;
   card(ctx,y,ch);
   head(ctx,36); text(ctx,'정기 분해세척이 필요한 이유',56,y+68,INK);
   let py = y + 140;
   items.forEach((ls,n) => {
     icon(ctx,n,58,py-2);
-    ls.forEach((l,k) => richLine(ctx,l,108,py+10+k*48,33,'#2f2c29'));
-    py += ls.length*48 + 26;
+    ls.forEach((l,k) => richLine(ctx,l,108,py+10+k*46,31,'#2f2c29'));
+    py += ls.length*46 + 28;
   });
-  head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-34,O,'center');
+  /* 오른쪽 빈 공간에 블로그 QR */
+  const M = 4, q = (QR.length+8)*M, bx = 797 - q, area0 = y + 112, area1 = y + 126 + rh - 20;
+  const by = area0 + (area1 - area0 - q - 44)/2;
+  drawQR(ctx,bx,by,M);
+  font(ctx,21,800); text(ctx,'블로그 바로가기',bx+q/2,by+q+30,O,'center');
+  head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-30,O,'center');
   y += ch + 26;
 
   font(ctx,31,700);
   const area = s.area.trim() ? rich(ctx,s.area.trim(),745) : [];
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
-  const M = 5, qr = (QR.length+8)*M;
-  const rows = Math.max(phones.length*62, qr + 44);
-  const h = 40 + area.length*46 + 76 + rows + 24;
+  const h = 40 + area.length*46 + 76 + phones.length*62 + 24;
   card(ctx,y,h);
   box(ctx,28,y,801,16,8,O);
   let ty = y + 74;
   font(ctx,31,700);
   for(const l of area){ text(ctx,l.map(x => x.c).join(''),W/2,ty,'#56524d','center'); ty += 46; }
   ty += 22;
-  head(ctx,38); text(ctx,'상담 문의  좋은일홈케어',56,ty,INK);
+  head(ctx,38); text(ctx,'상담 문의  좋은일홈케어',W/2,ty,INK,'center');
   ty += 34;
   head(ctx,44);
-  phones.forEach((n,k) => text(ctx,n,56,ty+48+k*62,O));
-  const qx = 805 - qr, qy = ty - 4;
-  box(ctx,qx,qy,qr,qr,10,'#fff');
-  ctx.fillStyle = '#000';
-  QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(qx+(i+4)*M, qy+(j+4)*M, M, M); }));
-  font(ctx,23,700); text(ctx,'블로그 바로가기',qx+qr/2,qy+qr+24,'#6b5a4c','center');
-  return y + h + 150;
+  phones.forEach((n,k) => text(ctx,n,W/2,ty+48+k*62,O,'center'));
+  return y + h + 40;
 }
 
 /* 블로그용 상세: 모든 내용을 긴 한 장으로 */
@@ -601,16 +602,18 @@ function paintSummary(ctx){
   text(ctx,t2,W/2,y,O,'center');
   y += 30;
 
-  font(ctx,30,800);
-  const note = rich(ctx,(s.note || '').trim() || NOTE0,745).slice(0,3);
-  const noteH = note.length ? 34 + note.length*44 + 14 : 0;
+  font(ctx,32,800);
+  const own = (s.note || '').trim();
+  const note = own ? rich(ctx,own,560).slice(0,3) : [rich(ctx,'*고객님,*',560)[0], rich(ctx,'믿고 맡겨 주셔서 감사합니다',560)[0]];
+  const nM = 3, nq = (QR.length+8)*nM;
+  const noteBoxH = Math.max(nq + 62, 44 + note.length*48);
+  const noteH = noteBoxH + 14;
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
-  const M = 4, qr = (QR.length+8)*M;
-  const footH = Math.max(qr + 58, 118 + phones.length*52);
+  const footH = 126 + phones.length*54;
 
   /* 남는 높이를 사진에 나눠 준다 */
   const oneRows = Math.ceil(ones.length/2);
-  const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 150;
+  const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 36;
   const unit = (SUM_H - fixed) / (pairs.length + oneRows*.8 || 1);
   const ph = Math.max(230, Math.min(400, Math.floor(unit))), oh = Math.floor(ph*.8);
 
@@ -639,23 +642,20 @@ function paintSummary(ctx){
     row.forEach((i,n) => photo(ctx,pkey(i+'-0'),28+n*407,y,w,oh,s.steps[i].title,n || k ? O : '#55504b'));
     y += oh + 14;
   }
-  if(note.length){
-    box(ctx,28,y,801,noteH-14,18,'#fff');
-    box(ctx,28,y,9,noteH-14,4,O);
-    font(ctx,30,800);
-    note.forEach((l,n) => richLine(ctx,l,56,y+48+n*44,30,INK));
-    y += noteH;
-  }
+  box(ctx,28,y,801,noteBoxH,18,'#fff');
+  box(ctx,28,y,9,noteBoxH,4,O);
+  font(ctx,32,800);
+  const t0 = y + (noteBoxH - note.length*48)/2 + 34;
+  note.forEach((l,n) => richLine(ctx,l,60,t0+n*48,32,INK));
+  const nqx = 811 - nq, nqy = y + 14;
+  drawQR(ctx,nqx,nqy,nM);
+  font(ctx,19,700); text(ctx,'블로그 바로가기',nqx+nq/2,nqy+nq+26,'#6b5a4c','center');
+  y += noteH;
   box(ctx,28,y,801,footH,22,O);
-  head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',56,y+52,'#fff');
-  head(ctx,42); phones.forEach((n,k) => text(ctx,n,56,y+110+k*52,'#fff'));
-  font(ctx,22,700); text(ctx,'가정·상가·사무실 에어컨 세척 전문' === s.area ? s.area : s.area.slice(0,38),56,y+footH-16,'#fff');
-  const qx = 807 - qr, qy = y + (footH - qr - 26)/2;
-  box(ctx,qx,qy,qr,qr,10,'#fff');
-  ctx.fillStyle = '#000';
-  QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(qx+(i+4)*M, qy+(j+4)*M, M, M); }));
-  font(ctx,19,700); text(ctx,'블로그 바로가기',qx+qr/2,qy+qr+22,'#fff','center');
-  return y + footH + 150;
+  head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',W/2,y+54,'#fff','center');
+  head(ctx,44); phones.forEach((n,k) => text(ctx,n,W/2,y+116+k*54,'#fff','center'));
+  font(ctx,22,700); text(ctx,s.area.slice(0,38),W/2,y+footH-18,'#fff','center');
+  return y + footH + 36;
 }
 
 let mode = 'sum';   // 'sum' 고객용 1장, 'long' 블로그용 상세
