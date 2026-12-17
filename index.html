@@ -91,7 +91,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 12</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 13</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -195,7 +195,16 @@ const TYPES = [
     '응축수가 고이는 물받이의 물때와 슬라임을 *씻고 살균*하여 *악취와 누수 걱정*을 덜어드립니다',
     '대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 *씻어내* *풍량을 되살려 드립니다*',
     END]},
+  {tab:'2 in 1', product:'2 in 1 에어컨', count:'2', model:'스탠드 + 벽걸이 2 in 1 에어컨',
+   tags:'#마포구에어컨청소 #2in1에어컨청소 #에어컨분해세척 #좋은일홈케어',
+   desc:[
+    '바닥과 벽면, 주변 가구를 *꼼꼼히 덮고* 스탠드와 벽걸이 두 기기를 분해할 작업 공간을 준비합니다',
+    '스탠드와 벽걸이 필터에 쌓인 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오도록 합니다',
+    '두 기기의 물받이에 낀 *물때·곰팡이를 씻고* 배수 통로까지 *살균*하여 냄새 걱정을 덜어드립니다',
+    '스탠드의 송풍팬과 벽걸이의 크로스팬을 분리해 *곰팡이와 먼지를 꼼꼼히 씻어냅니다*',
+    END]},
 ];
+const TAB_ORDER = [0,1,4,2,3];   // 화면 순서: 시스템, 스탠드, 2 in 1, 벽걸이, 상업용 (저장 번호는 그대로)
 /* 블로그 QR: https://blog.naver.com/happyangel17 */
 const QR = ['11111110010010100111101111111','10000010110001000011101000001','10111010000000010000001011101','10111010000011000010001011101','10111010101111001111001011101','10000010000100111101101000001','11111110101010101010101111111','00000000010000001100100000000','10101010001100000101100010010','11000100011011000100111101001','01110111001010100010010100111','10011101010111110110011000010','11100111100010100100111001011','10001100111010100110111001001','11001110111001001010110101011','01001001010000011100111011010','01010011001010011101111001011','00100000100101001110011001101','10110110111100100010101010011','01110001101001111100000011010','10011110101000101100111110000','00000000110000101010100010111','11111110001001000011101011011','10000010000110001110100011001','10111010101010001100111110001','10111010011011001100000110111','10111010111011001011110111001','10000010010000101111100110010','11111110101111111101100010011'];
 const KEY = 'joeunil-report-v4';
@@ -212,6 +221,7 @@ try{
   const saved = JSON.parse(localStorage.getItem(KEY));
   if(saved) Object.assign(data, saved);
 }catch(e){}
+TYPES.forEach((_,i) => { if(!data.forms[i]) data.forms[i] = defaults(i); });
 /* state = 지금 고른 폼 + 공통 값 */
 let state;
 function pick(i){
@@ -319,7 +329,7 @@ function buildForm(){
   const b = $('#basic'), c = $('#contact');
   b.innerHTML = '<h2>현장 정보</h2>'; c.innerHTML = '<h2>맨 아래 안내</h2>';
   BASIC.forEach(([k,l]) => field(b, state, k, l));
-  document.querySelectorAll('#types button').forEach((x,i) => x.classList.toggle('on', i === data.type));
+  document.querySelectorAll('#types button').forEach(x => x.classList.toggle('on', +x.dataset.t === data.type));
   CONTACT.forEach(([k,l]) => field(c, state, k, l, k === 'tags' || k === 'area' ? 'area' : ''));
   buildSteps();
 }
@@ -758,8 +768,9 @@ $('#reset').onclick = () => {
   buildSteps(); show(false);
 };
 
-TYPES.forEach((t,i) => {
-  const b = document.createElement('button'); b.textContent = t.tab;
+TAB_ORDER.forEach(i => {
+  const t = TYPES[i];
+  const b = document.createElement('button'); b.textContent = t.tab; b.dataset.t = i;
   b.onclick = () => { pick(i); batch = []; drawBatch(); $('#aiMsg').textContent = ''; persist(); buildForm(); if($('#previewTab').style.display === 'block') render(); window.scrollTo(0,0); };
   $('#types').append(b);
 });
@@ -789,7 +800,8 @@ const seedVectors = () => {
 let seeds = null;
 function examples(){
   seeds = seeds || seedVectors();
-  return [...seeds, ...learned].filter(e => e.t === data.type);
+  const own = [...seeds, ...learned].filter(e => e.t === data.type);
+  return own.length >= 5 ? own : [...seeds, ...own];   // 아직 배운 것이 없는 폼은 기본 자료를 함께 씀
 }
 function classify(v){
   const near = examples().map(e => ({l:e.l, s:e.v.reduce((a,x,i) => a + x*v[i], 0)})).sort((a,b) => b.s - a.s).slice(0,3);
