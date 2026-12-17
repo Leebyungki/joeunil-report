@@ -91,7 +91,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 13</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 14</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -529,8 +529,7 @@ function step(ctx, i, y, ph){
   }
   return y + h + 26;
 }
-function ending(ctx, y){
-  const s = state;
+function reasons(ctx, y){
   const points = [['*곰팡이·세균*이 줄어들어','가족 모두 *맑은 공기*를 마십니다'],['냉방이 잘 되어','*전기요금*이 *절약*됩니다'],['*물 샘·고장*을 미리 막아','*오래 안심*하고 쓰실 수 있습니다']];
   font(ctx,31,700);
   const items = points.map(ls => ls.map(l => rich(ctx,l,9999)[0]));
@@ -549,8 +548,10 @@ function ending(ctx, y){
   drawQR(ctx,bx,by,M);
   font(ctx,21,800); text(ctx,'블로그 바로가기',bx+q/2,by+q+30,O,'center');
   head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-30,O,'center');
-  y += ch + 26;
-
+  return y + ch + 26;
+}
+function contact(ctx, y){
+  const s = state;
   font(ctx,31,700);
   const area = s.area.trim() ? rich(ctx,s.area.trim(),745) : [];
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
@@ -570,9 +571,9 @@ function ending(ctx, y){
 
 /* 블로그용 상세: 모든 내용을 긴 한 장으로 */
 function paintLong(ctx){
-  let y = cover(ctx);
+  let y = reasons(ctx, cover(ctx));   // 블로그 QR 이 든 칸은 위쪽(화면 가장자리에 안 가려지는 곳)
   for(let i=0; i<5; i++) y = step(ctx, i, y, state.steps[i].two ? 380 : 480);
-  return ending(ctx, y) + 8;
+  return contact(ctx, y) + 8;
 }
 
 /* 고객용 1장: 핸드폰 한 화면에 전·후가 모두 들어오게 */
