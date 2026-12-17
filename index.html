@@ -401,10 +401,20 @@ function rr(ctx,x,y,w,h,r){
 }
 function box(ctx,x,y,w,h,r,fill){ rr(ctx,x,y,w,h,r); ctx.fillStyle = fill; ctx.fill(); }
 function text(ctx,str,x,y,color,align='left'){ ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(str,x,y); }
-function photo(ctx, key, x, y, w, h, badge, color){
+function photo(ctx, key, x, y, w, h, badge, color, fit){
   ctx.save(); rr(ctx,x,y,w,h,18); ctx.clip();
   const p = photos[key];
-  if(p){
+  if(p && fit === 'contain'){
+    /* 잘라내지 않고 전체를 보여 줌. 남는 자리는 같은 사진을 흐리게 깔아 채움 */
+    const rc = Math.max(w/p.img.width, h/p.img.height);
+    ctx.save(); ctx.filter = 'blur(14px)';
+    ctx.drawImage(p.img, x+(w-p.img.width*rc)/2, y+(h-p.img.height*rc)/2, p.img.width*rc, p.img.height*rc);
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(x,y,w,h);
+    const r = Math.min(w/p.img.width, h/p.img.height);
+    const dw = p.img.width*r, dh = p.img.height*r;
+    ctx.drawImage(p.img, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
+  }else if(p){
     const r = Math.max(w/p.img.width, h/p.img.height);
     const dw = p.img.width*r, dh = p.img.height*r;
     ctx.drawImage(p.img, x+(w-dw)/2, y+(h-dh)/2, dw, dh);
@@ -617,11 +627,7 @@ function paintSummary(ctx){
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
   const footH = 126 + phones.length*54;
 
-  /* 남는 높이를 사진에 나눠 준다 */
-  const oneRows = ones.length;
-  const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 36;
-  const unit = (SUM_H - fixed) / (pairs.length + oneRows*.6 || 1);
-  const ph = Math.max(230, Math.min(400, Math.floor(unit))), oh = Math.floor(ph*.6);
+  const ph = 292;   // 사진 칸을 4:3 으로 고정: 사진이 잘리지 않고 전체가 보이게
 
   box(ctx,28,y,801,noteBoxH,18,'#fff');
   box(ctx,28,y,9,noteBoxH,4,O);
@@ -632,7 +638,6 @@ function paintSummary(ctx){
   drawQR(ctx,nqx,nqy,nM);
   font(ctx,19,700); text(ctx,'블로그 바로가기',nqx+nq/2,nqy+nq+26,'#6b5a4c','center');
   y += noteH;
-  const strip = i => { photo(ctx,pkey(i+'-0'),28,y,801,oh,s.steps[i].title,i === 0 ? '#55504b' : O); y += oh + 14; };
   for(const i of pairs){
     const st = s.steps[i];
     card(ctx,y,62+ph);
@@ -645,15 +650,29 @@ function paintSummary(ctx){
     while(ctx.measureText(shortText(st,i).replace(/\*/g,'')).width > 735-tw && fs > 20) font(ctx,--fs,800);
     const line = rich(ctx,shortText(st,i),735-tw)[0] || [];
     richLine(ctx,line, 809 - ctx.measureText(line.map(x => x.c).join('')).width, y+42, fs, '#2f2c29');
-    photo(ctx,pkey(i+'-0'),40,y+58,381,ph-6,'전','#55504b');
-    photo(ctx,pkey(i+'-1'),436,y+58,381,ph-6,'후',O);
+    photo(ctx,pkey(i+'-0'),40,y+58,381,ph-6,'전','#55504b','contain');
+    photo(ctx,pkey(i+'-1'),436,y+58,381,ph-6,'후',O,'contain');
     const my = y + 58 + (ph-6)/2;
     box(ctx,405,my-24,47,48,24,'#fff');
     ctx.strokeStyle = O; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(417,my); ctx.lineTo(440,my); ctx.moveTo(430,my-10); ctx.lineTo(440,my); ctx.lineTo(430,my+10); ctx.stroke();
     y += 62 + ph + 14;
   }
-  ones.filter(i => i > 0).forEach(strip);
+  ones.forEach(i => {   // 조립 완료: 전·후 칸과 같은 크기 + 마무리 점검 목록
+    card(ctx,y,62+ph);
+    head(ctx,30); text(ctx,s.steps[i].title,48,y+42,INK);
+    photo(ctx,pkey(i+'-0'),40,y+58,381,ph-6,'완료',O,'contain');
+    box(ctx,436,y+58,381,ph-6,18,OL);
+    const items = ['정상 작동 확인','냉방 풍량 확인','배수 상태 확인'], rowH = (ph-6)/items.length;
+    items.forEach((t,k) => {
+      const cy = y + 58 + rowH*k + rowH/2;
+      ctx.beginPath(); ctx.arc(474,cy,19,0,Math.PI*2); ctx.fillStyle = O; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(465,cy); ctx.lineTo(472,cy+8); ctx.lineTo(484,cy-8); ctx.stroke();
+      font(ctx,32,800); text(ctx,t,508,cy+11,INK);
+    });
+    y += 62 + ph + 14;
+  });
   box(ctx,28,y,801,footH,22,O);
   head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',W/2,y+54,'#fff','center');
   head(ctx,44); phones.forEach((n,k) => text(ctx,n,W/2,y+116+k*54,'#fff','center'));
