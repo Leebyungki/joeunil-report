@@ -92,7 +92,7 @@
 </head>
 <body>
 <header>
-  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 15</small></h1>
+  <h1><b>좋은일홈케어</b> 시공 리포트 <small style="font-size:12px;color:#8a8580;font-weight:400">버전 16</small></h1>
   <div id="types" class="seg"></div>
   <nav>
     <button id="tabEdit" class="on">입력</button>
@@ -616,10 +616,10 @@ function paintSummary(ctx){
   const footH = 126 + phones.length*54;
 
   /* 남는 높이를 사진에 나눠 준다 */
-  const oneRows = Math.ceil(ones.length/2);
+  const oneRows = ones.length;
   const fixed = y + pairs.length*(62+14) + oneRows*14 + noteH + footH + 36;
-  const unit = (SUM_H - fixed) / (pairs.length + oneRows*.8 || 1);
-  const ph = Math.max(230, Math.min(400, Math.floor(unit))), oh = Math.floor(ph*.8);
+  const unit = (SUM_H - fixed) / (pairs.length + oneRows*.6 || 1);
+  const ph = Math.max(230, Math.min(400, Math.floor(unit))), oh = Math.floor(ph*.6);
 
   box(ctx,28,y,801,noteBoxH,18,'#fff');
   box(ctx,28,y,9,noteBoxH,4,O);
@@ -630,6 +630,8 @@ function paintSummary(ctx){
   drawQR(ctx,nqx,nqy,nM);
   font(ctx,19,700); text(ctx,'블로그 바로가기',nqx+nq/2,nqy+nq+26,'#6b5a4c','center');
   y += noteH;
+  const strip = i => { photo(ctx,pkey(i+'-0'),28,y,801,oh,s.steps[i].title,i === 0 ? '#55504b' : O); y += oh + 14; };
+  ones.filter(i => i === 0).forEach(strip);   // 보양 및 셋팅 = 작업 맨 처음
   for(const i of pairs){
     const st = s.steps[i];
     card(ctx,y,62+ph);
@@ -650,11 +652,7 @@ function paintSummary(ctx){
     ctx.beginPath(); ctx.moveTo(417,my); ctx.lineTo(440,my); ctx.moveTo(430,my-10); ctx.lineTo(440,my); ctx.lineTo(430,my+10); ctx.stroke();
     y += 62 + ph + 14;
   }
-  for(let k=0; k<ones.length; k+=2){
-    const row = ones.slice(k,k+2), w = row.length === 2 ? 394 : 801;
-    row.forEach((i,n) => photo(ctx,pkey(i+'-0'),28+n*407,y,w,oh,s.steps[i].title,n || k ? O : '#55504b'));
-    y += oh + 14;
-  }
+  ones.filter(i => i > 0).forEach(strip);
   box(ctx,28,y,801,footH,22,O);
   head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',W/2,y+54,'#fff','center');
   head(ctx,44); phones.forEach((n,k) => text(ctx,n,W/2,y+116+k*54,'#fff','center'));
