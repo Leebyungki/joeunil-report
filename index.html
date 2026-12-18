@@ -154,7 +154,7 @@ const CONTACT = [
   ['review','후기 부탁 문구 (비우면 표시되지 않습니다)'],
 ];
 const SHARED = ['region','phone','area','review'];   // 네 폼이 함께 쓰는 값
-const COMMON = {region:'서울 마포구', phone:'대표 최우성 010-4721-0969, 팀장 이병기 010-9390-7057', area:'가정집부터 상가, 사무실까지 에어컨 세척 전문', review:'남겨 주신 후기 한 줄이 저희에게 큰 힘이 됩니다'};
+const COMMON = {region:'서울 마포구', phone:'대표 최우성 010-4721-0969, 팀장 이병기 010-9390-7057', area:'가정집부터 상가, 사무실까지 에어컨 세척 전문', review:'시원한 바람이 마음에 드셨다면 *후기 한 줄* 남겨 주세요. 저희에게는 가장 큰 선물입니다'};
 const TITLES = ['보양 및 셋팅','필터 세척','드레인 세척','송풍팬 세척','조립 완료'];
 const TWO = [false,true,true,true,false];
 const LABELS = {0:'작업 준비', 4:'완료 (COMPLETED)'};
@@ -581,7 +581,7 @@ function closing(ctx, y){
   const nx = nextWhen(s);
   if(nx) rows.push(['다음 세척', '권장 시기', nx]);
   const rv = (s.review || '').trim();
-  if(rv) rows.push(['작은 부탁', rv]);
+  if(rv) rows.push(['후기 한 줄', rv]);
   if(!rows.length) return y;
   font(ctx,27,700);
   const lines = rows.map(r => rich(ctx,r[1],585));
@@ -1083,7 +1083,7 @@ function upgradeText(){
     });
   });
   if(data.shared.area === '가정·상가·사무실 에어컨 세척 전문') data.shared.area = COMMON.area;
-  if(data.shared.review === '후기 한 줄은 저희에게 큰 힘이 됩니다. 편하실 때 남겨 주시면 감사하겠습니다') data.shared.review = COMMON.review;
+  if(['후기 한 줄은 저희에게 큰 힘이 됩니다. 편하실 때 남겨 주시면 감사하겠습니다','남겨 주신 후기 한 줄이 저희에게 큰 힘이 됩니다'].includes(data.shared.review)) data.shared.review = COMMON.review;
   persist();
 }
 
