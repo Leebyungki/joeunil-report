@@ -144,14 +144,17 @@ const BASIC = [
   ['title2','제목 둘째 줄'],
   ['model','시공 기종 (브랜드를 덧붙여도 됩니다)'],
   ['scope','시공 범위'],
+  ['date','시공일 (비우면 오늘 날짜가 자동으로 들어갑니다)'],
+  ['next','다음 세척 권장 시기 (비우면 시공일 1년 뒤가 자동으로 들어갑니다)'],
   ['note','고객에게 한마디 (비우면 감사 인사가 자동으로 들어갑니다)'],
 ];
 const CONTACT = [
   ['phone','전화번호 (두 개 이상은 쉼표로 구분)'],
   ['area','영업 안내 문구'],
+  ['review','후기 부탁 문구 (비우면 표시되지 않습니다)'],
 ];
-const SHARED = ['region','phone','area'];   // 네 폼이 함께 쓰는 값
-const COMMON = {region:'서울 마포구', phone:'대표 최우성 010-4721-0969, 팀장 이병기 010-9390-7057', area:'가정·상가·사무실 에어컨 세척 전문'};
+const SHARED = ['region','phone','area','review'];   // 네 폼이 함께 쓰는 값
+const COMMON = {region:'서울 마포구', phone:'대표 최우성 010-4721-0969, 팀장 이병기 010-9390-7057', area:'가정·상가·사무실 에어컨 세척 전문', review:'후기 한 줄은 저희에게 큰 힘이 됩니다. 편하실 때 남겨 주시면 감사하겠습니다'};
 const TITLES = ['보양 및 셋팅','필터 세척','드레인 세척','송풍팬 세척','조립 완료'];
 const TWO = [false,true,true,true,false];
 const LABELS = {0:'작업 준비', 4:'완료 (COMPLETED)'};
@@ -218,6 +221,7 @@ try{
   if(saved) Object.assign(data, saved);
 }catch(e){}
 TYPES.forEach((_,i) => { if(!data.forms[i]) data.forms[i] = defaults(i); });
+if(data.shared.review === undefined) data.shared.review = COMMON.review;
 /* state = 지금 고른 폼 + 공통 값 */
 let state;
 function pick(i){
@@ -279,6 +283,8 @@ function field(parent, obj, key, label, type){
   el.value = obj[key] || '';
   el.setAttribute('aria-label', label);
   if(key === 'phone') el.placeholder = '010-0000-0000';
+  if(key === 'date') el.placeholder = todayStr();
+  if(key === 'next') el.placeholder = nextAuto(workDate(obj));
   if(key === 'comment') el.placeholder = '전하고 싶은 말. *별표* 사이는 형광펜 (비우면 표시 안 됨)';
   if(key === 'desc') el.title = '*별표* 사이는 형광펜';
   el.oninput = () => { obj[key] = el.value; persist(); };
@@ -479,7 +485,7 @@ function cover(ctx){
   });
   y -= 24;
   font(ctx,27,700);
-  for(const m of [`시공 기종  ${s.model}`, `시공 범위  ${s.scope}`])
+  for(const m of [`시공 기종  ${s.model}`, `시공 범위  ${s.scope}`, `시공일  ${workDate(s)}`])
     for(const l of rich(ctx,m,790)){ text(ctx,l.map(x => x.c).join(''),W/2,y,'#56524d','center'); y += 40; }
   return y + 4;
 }
@@ -556,6 +562,39 @@ function reasons(ctx, y){
   return y + ch + 26;
 }
 /* 전화번호 한 줄: 직함·이름은 진한 주황, 번호는 진한 검정. 글자 사이를 넓혀 읽기 쉽게 */
+/* 시공일·다음 세척 안내 */
+const pad2 = n => String(n).padStart(2,'0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}.${pad2(d.getMonth()+1)}.${pad2(d.getDate())}`; };
+const workDate = s => (s.date || '').trim() || todayStr();
+const nextAuto = ds => { const m = ds.match(/(\d{4})\D+(\d{1,2})/); return m ? `${+m[1]+1}년 ${+m[2]}월` : ''; };
+const nextWhen = s => (s.next || '').trim() || nextAuto(workDate(s));
+/* 전화번호 칸 위의 작은 안내 칸: 다음 세척 시기 + 부담 없는 후기 부탁 */
+function closing(ctx, y){
+  const s = state, rows = [];
+  const nx = nextWhen(s);
+  if(nx) rows.push(['다음 세척', `다음 세척 권장 시기  *${nx}*`]);
+  const rv = (s.review || '').trim();
+  if(rv) rows.push(['작은 부탁', rv]);
+  if(!rows.length) return y;
+  font(ctx,27,700);
+  const lines = rows.map(r => rich(ctx,r[1],585));
+  const hs = lines.map(l => Math.max(l.length*40,40) + 26);
+  const h = 8 + hs.reduce((a,b) => a + b, 0) + 8;
+  card(ctx,y,h);
+  let ry = y + 8;
+  rows.forEach((r,k) => {
+    const rh = hs[k];
+    font(ctx,21,800);
+    const cw = ctx.measureText(r[0]).width + 32;
+    box(ctx,48,ry+13,cw,40,20,O);
+    text(ctx,r[0],48+cw/2,ry+41,'#fff','center');
+    font(ctx,27,700);
+    lines[k].forEach((l,n) => richLine(ctx,l,48+cw+22,ry+43+n*40,27,INK));
+    if(k < rows.length-1){ ctx.fillStyle = '#f3e3d3'; ctx.fillRect(48,ry+rh-1,761,2); }
+    ry += rh;
+  });
+  return y + h + 22;
+}
 function phoneRow(ctx, n, y){
   const m = n.match(/^(.*?)\s*(\d[\d\-\s]*\d)$/), nm = m ? m[1].trim() : '', no = m ? m[2] : n;
   const gap = nm ? 28 : 0;
@@ -620,7 +659,7 @@ function contact(ctx, y){
 function paintLong(ctx){
   let y = reasons(ctx, cover(ctx));   // 블로그 QR 이 든 칸은 위쪽(화면 가장자리에 안 가려지는 곳)
   for(let i=0; i<5; i++) y = step(ctx, i, y, state.steps[i].two ? 380 : 480);
-  return contact(ctx, y) + 8;
+  return contact(ctx, closing(ctx, y)) + 8;
 }
 
 /* 고객용 1장: 핸드폰 한 화면에 전·후가 모두 들어오게 */
@@ -658,7 +697,8 @@ function paintSummary(ctx){
   const t2 = '분해세척 전 → 후', w2 = ctx.measureText(t2).width;
   ctx.fillStyle = HL; ctx.fillRect((W-w2)/2-6, y-16, w2+12, 24);
   text(ctx,t2,W/2,y,O,'center');
-  y += 30;
+  font(ctx,23,700); text(ctx,'시공일  ' + workDate(s),W/2,y+38,'#8a6a50','center');
+  y += 62;
 
   font(ctx,32,800);
   const own = (s.note || '').trim();
@@ -669,7 +709,7 @@ function paintSummary(ctx){
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
   const footH = 126 + phones.length*54;
 
-  const ph = 232;   // 짧게: 사진 칸 크기를 줄여 이미지 전체 길이를 줄임
+  const ph = 216;   // 짧게: 사진 칸 크기를 줄여 이미지 전체 길이를 줄임
 
   box(ctx,28,y,801,noteBoxH,18,'#fff');
   box(ctx,28,y,9,noteBoxH,4,O);
@@ -700,7 +740,7 @@ function paintSummary(ctx){
     ctx.beginPath(); ctx.moveTo(417,my); ctx.lineTo(440,my); ctx.moveTo(430,my-10); ctx.lineTo(440,my); ctx.lineTo(430,my+10); ctx.stroke();
     y += 62 + ph + 14;
   }
-  const qh = 196;
+  const qh = 176;
   ones.forEach(i => {   // 조립 완료: 전·후 칸과 같은 크기 + 마무리 점검 목록
     card(ctx,y,62+qh);
     head(ctx,30); text(ctx,s.steps[i].title,48,y+42,INK);
@@ -716,7 +756,7 @@ function paintSummary(ctx){
     });
     y += 62 + ph + 14;
   });
-  return contact(ctx,y) - 4;   // 블로그용과 똑같은 전화번호 칸
+  return contact(ctx,closing(ctx,y)) - 4;   // 블로그용과 똑같은 전화번호 칸
 }
 
 let mode = 'sum';   // 'sum' 고객용 1장, 'long' 블로그용 상세
@@ -810,7 +850,7 @@ async function saveImage(kind){
 $('#reset').onclick = () => {
   if(!confirm(`[${TYPES[data.type].tab}] 폼의 사진과 코멘트를 지우고 새 현장을 시작할까요?\n전화번호와 현장 정보는 남습니다.`)) return;
   Object.keys(photos).filter(k => k.startsWith(data.type+'-')).forEach(removePhoto);
-  data.forms[data.type].steps = defaults(data.type).steps; data.forms[data.type].note = ''; persist();
+  data.forms[data.type].steps = defaults(data.type).steps; data.forms[data.type].note = ''; data.forms[data.type].date = ''; data.forms[data.type].next = ''; persist();
   buildForm();
   batch = []; drawBatch(); $('#aiMsg').textContent = '';
   buildSteps(); show(false);
