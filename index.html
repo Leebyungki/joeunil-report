@@ -343,7 +343,7 @@ const PRE = CDN + 'orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/st
 let fontsOk = false;
 function loadFonts(){
   const list = [['Jalnan', CDN+'projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff', '400'],
-    ['ReportSans', PRE+'Medium.woff2', '500'], ['ReportSans', PRE+'Bold.woff2', '700'], ['ReportSans', PRE+'ExtraBold.woff2', '800']];
+    ['ReportSans', CDN+'projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff', '500'], ['ReportSans', CDN+'projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff', '700'], ['ReportSans', CDN+'projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff', '800']];   // 본문: 둥글고 편안한 지마켓 산스
   return Promise.all(list.map(([name,url,weight]) => new FontFace(name, `url(${url})`, {weight}).load().then(f => document.fonts.add(f))))
     .then(() => fontsOk = true, () => fontsOk = false);
 }
