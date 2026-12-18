@@ -593,11 +593,12 @@ function closing(ctx, y){
     const rh = hs[k];
     font(ctx,21,800);
     const cw = ctx.measureText(r[0]).width + 32;
-    box(ctx,48,ry+9,cw,40,20,O);
-    text(ctx,r[0],48+cw/2,ry+37,'#fff','center');
+    const co = r[2] ? (rh-58)/2 : 0;   // 날짜 줄은 칸 가운데에 맞춤
+    box(ctx,48,ry+9+co,cw,40,20,O);
+    text(ctx,r[0],48+cw/2,ry+37+co,'#fff','center');
     font(ctx,27,700);
     if(r[2]){
-      text(ctx,r[1],48+cw+22,ry+rh/2+10,INK);
+      font(ctx,27,700); text(ctx,r[1],48+cw+22,ry+rh/2+9,INK);
       font(ctx,36,800);
       const pw = ctx.measureText(r[2]).width + 48;
       box(ctx,809-pw,ry+rh/2-30,pw,60,30,'#d94f00');
