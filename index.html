@@ -579,13 +579,13 @@ const nextWhen = s => (s.next || '').trim() || nextAuto(workDate(s));
 function closing(ctx, y){
   const s = state, rows = [];
   const nx = nextWhen(s);
-  if(nx) rows.push(['다음 세척', `다음 세척 권장 시기  *${nx}*`]);
+  if(nx) rows.push(['다음 세척', '권장 시기', nx]);
   const rv = (s.review || '').trim();
   if(rv) rows.push(['작은 부탁', rv]);
   if(!rows.length) return y;
   font(ctx,27,700);
   const lines = rows.map(r => rich(ctx,r[1],585));
-  const hs = lines.map(l => Math.max(l.length*40,40) + 18);
+  const hs = lines.map((l,k) => rows[k][2] ? 82 : Math.max(l.length*40,40) + 18);
   const h = 8 + hs.reduce((a,b) => a + b, 0) + 8;
   card(ctx,y,h);
   let ry = y + 8;
@@ -596,7 +596,13 @@ function closing(ctx, y){
     box(ctx,48,ry+9,cw,40,20,O);
     text(ctx,r[0],48+cw/2,ry+37,'#fff','center');
     font(ctx,27,700);
-    lines[k].forEach((l,n) => richLine(ctx,l,48+cw+22,ry+39+n*40,27,INK));
+    if(r[2]){
+      text(ctx,r[1],48+cw+22,ry+rh/2+10,INK);
+      font(ctx,36,800);
+      const pw = ctx.measureText(r[2]).width + 48;
+      box(ctx,809-pw,ry+rh/2-30,pw,60,30,'#d94f00');
+      text(ctx,r[2],809-pw/2,ry+rh/2+12,'#fff','center');
+    }else lines[k].forEach((l,n) => richLine(ctx,l,48+cw+22,ry+39+n*40,27,INK));
     if(k < rows.length-1){ ctx.fillStyle = '#f3e3d3'; ctx.fillRect(48,ry+rh-1,761,2); }
     ry += rh;
   });
@@ -1075,6 +1081,7 @@ function upgradeText(){
 
     });
   });
+  if(data.shared.area === '가정·상가·사무실 에어컨 세척 전문') data.shared.area = COMMON.area;
   if(data.shared.review === '후기 한 줄은 저희에게 큰 힘이 됩니다. 편하실 때 남겨 주시면 감사하겠습니다') data.shared.review = COMMON.review;
   persist();
 }
