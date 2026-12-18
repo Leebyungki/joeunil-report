@@ -151,7 +151,7 @@ const CONTACT = [
   ['area','영업 안내 문구'],
 ];
 const SHARED = ['region','phone','area'];   // 네 폼이 함께 쓰는 값
-const COMMON = {region:'서울 마포구', phone:'010-4721-0969, 010-9390-7057', area:'가정·상가·사무실 에어컨 세척 전문'};
+const COMMON = {region:'서울 마포구', phone:'대표 최우성 010-4721-0969, 팀장 이병기 010-9390-7057', area:'가정·상가·사무실 에어컨 세척 전문'};
 const TITLES = ['보양 및 셋팅','필터 세척','드레인 세척','송풍팬 세척','조립 완료'];
 const TWO = [false,true,true,true,false];
 const LABELS = {0:'작업 준비', 4:'완료 (COMPLETED)'};
@@ -555,6 +555,7 @@ function reasons(ctx, y){
   head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-30,O,'center');
   return y + ch + 26;
 }
+function fitHead(ctx,t,size,max){ head(ctx,size); while(ctx.measureText(t).width > max && size > 24) head(ctx,--size); }
 function contact(ctx, y){
   const s = state;
   font(ctx,31,700);
@@ -570,7 +571,7 @@ function contact(ctx, y){
   head(ctx,38); text(ctx,'상담 문의  좋은일홈케어',W/2,ty,INK,'center');
   ty += 34;
   head(ctx,44);
-  phones.forEach((n,k) => text(ctx,n,W/2,ty+48+k*62,O,'center'));
+  phones.forEach((n,k) => { fitHead(ctx,n,44,745); text(ctx,n,W/2,ty+48+k*62,O,'center'); });
   return y + h + 40;
 }
 
@@ -675,7 +676,7 @@ function paintSummary(ctx){
   });
   box(ctx,28,y,801,footH,22,O);
   head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',W/2,y+54,'#fff','center');
-  head(ctx,44); phones.forEach((n,k) => text(ctx,n,W/2,y+116+k*54,'#fff','center'));
+  phones.forEach((n,k) => { fitHead(ctx,n,44,745); text(ctx,n,W/2,y+116+k*54,'#fff','center'); });
   font(ctx,22,700); text(ctx,s.area.slice(0,38),W/2,y+footH-18,'#fff','center');
   return y + footH + 36;
 }
@@ -962,6 +963,7 @@ function setupAI(){
 
 const OLDMAP = {"천장 주변과 바닥·가구를 비닐로 꼼꼼히 보양하고 오수받이와 고압 세척 장비를 셋팅": "고객님의 공간이 오염되지 않도록 *천장·바닥·가구를 꼼꼼히 덮고* 안전하게 작업을 준비합니다", "전면 패널에서 분리한 필터의 먼지와 이물질을 고압 세척하여 공기 순환 및 냉방 효율 복원": "공기가 지나는 필터의 묵은 먼지를 *깨끗이 씻어* *시원하고 상쾌한 바람*이 나오도록 합니다", "드레인판을 분리해 고인 물때와 곰팡이를 제거하고 살균 소독하여 누수와 악취 예방": "고인 물때와 *곰팡이를 말끔히 씻고* 살균하여 *물 샘과 냄새 걱정*을 덜어드립니다", "바람을 만드는 터보팬을 분리해 날개 사이에 쌓인 먼지와 곰팡이를 고압 세척": "바람을 만드는 팬 날개 사이사이의 먼지와 곰팡이를 *하나하나 씻어내* 맑은 바람을 되찾아 드립니다", "바닥과 주변 가구를 비닐로 보양하고 제품을 분해할 작업 공간과 세척 장비를 셋팅": "바닥과 주변 가구를 *정성껏 덮어* 고객님의 공간이 더러워지지 않도록 준비합니다", "흡입구 필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 냉방 효율 복원": "흡입구 필터에 쌓인 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오도록 합니다", "냉각핀 아래 드레인판의 물때와 곰팡이를 제거하고 배수 통로를 살균 소독": "냉각핀 아래 물받이의 *물때·곰팡이를 씻고* 배수 통로까지 *살균*하여 냄새 걱정을 덜어드립니다", "송풍팬(시로코팬)을 분리해 날개에 붙은 먼지와 곰팡이를 고압 세척하여 냄새 제거": "송풍팬 날개에 붙은 먼지와 곰팡이를 *꼼꼼히 씻어* *냄새 없는 맑은 바람*을 되찾아 드립니다", "벽면·침구·가구를 비닐로 보양하고 에어컨 아래에 오수받이 커버를 설치": "벽과 침구, 가구를 *꼼꼼히 덮고* 에어컨 아래 *물받이 커버*를 설치하여 고객님의 공간을 보호합니다", "필터에 쌓인 먼지와 이물질을 세척하여 공기 순환 및 냉방 효율 복원": "필터의 묵은 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오도록 합니다", "드레인판을 분리해 물때와 곰팡이를 제거하고 살균 소독하여 물 샘과 악취 예방": "물받이의 물때와 *곰팡이를 씻고* 살균하여 *물 샘과 냄새 걱정*을 덜어드립니다", "원통형 크로스팬(송풍팬) 날개 사이사이의 곰팡이와 먼지를 고압 세척": "바람이 나오는 크로스팬 날개 사이사이의 *곰팡이와 먼지를 정성껏 씻어냅니다*", "매장 바닥·집기·진열품을 비닐로 보양하고 대형 장비 세척을 위한 작업 구역을 셋팅": "매장 바닥과 집기, 진열품을 *꼼꼼히 덮어* 영업에 지장이 없도록 작업 구역을 준비합니다", "대형 흡입 필터에 누적된 먼지와 기름때를 고압 세척하여 냉방 효율 복원": "대형 필터에 쌓인 먼지와 기름때를 *깨끗이 씻어* *시원한 매장 공기*를 되찾아 드립니다", "대용량 응축수가 고이는 드레인판의 슬라임과 물때를 제거하고 살균 소독": "응축수가 고이는 물받이의 물때와 슬라임을 *씻고 살균*하여 *악취와 누수 걱정*을 덜어드립니다", "대형 송풍팬을 분해해 두껍게 쌓인 먼지와 곰팡이를 고압 세척하여 풍량 회복": "대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 *씻어내* *풍량을 되살려 드립니다*", "분해했던 모든 부품을 조립한 후 정상 작동, 냉방 풍량, 배수 상태를 최종 점검": "모든 부품을 제자리에 조립하고 *시원한 바람과 배수 상태까지 직접 확인*한 뒤 마무리했습니다", "패널과 송풍구 날개에 번진 곰팡이를 분해 고압 세척하여 깨끗하게 복원": "패널과 송풍구 날개에 번진 *곰팡이를 꼼꼼히 씻어* 깨끗하게 되살렸습니다", "냉각핀 사이에 낀 곰팡이와 오염물을 고압 세척하여 냉방 효율 복원": "냉각핀 사이에 낀 곰팡이와 오염을 *고압으로 씻어* *시원함을 되찾아 드립니다*", "댁에 먼지 한 톨 튀지 않도록 천장·바닥·가구를 꼼꼼히 덮고 안전하게 작업을 준비했어요": "고객님의 공간이 오염되지 않도록 *천장·바닥·가구를 꼼꼼히 덮고* 안전하게 작업을 준비합니다", "공기가 지나는 길목, 필터의 묵은 먼지를 깨끗이 씻어 시원하고 상쾌한 바람이 나와요": "공기가 지나는 필터의 묵은 먼지를 *깨끗이 씻어* *시원하고 상쾌한 바람*이 나오도록 합니다", "고인 물때와 곰팡이를 말끔히 씻고 살균해서 물 샘과 냄새 걱정을 덜어드려요": "고인 물때와 *곰팡이를 말끔히 씻고* 살균하여 *물 샘과 냄새 걱정*을 덜어드립니다", "바람을 만드는 팬 날개 사이사이 낀 먼지와 곰팡이를 하나하나 씻어내 맑은 바람을 되찾았어요": "바람을 만드는 팬 날개 사이사이의 먼지와 곰팡이를 *하나하나 씻어내* 맑은 바람을 되찾아 드립니다", "바닥과 주변 가구를 정성껏 덮어 집이 더러워지지 않게 준비했어요": "바닥과 주변 가구를 *정성껏 덮어* 고객님의 공간이 더러워지지 않도록 준비합니다", "흡입구 필터에 쌓인 먼지를 깨끗이 씻어 시원한 바람이 잘 나오게 했어요": "흡입구 필터에 쌓인 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오도록 합니다", "냉각핀 아래 물받이의 물때·곰팡이를 씻고 배수 통로까지 살균해 냄새 걱정을 덜었어요": "냉각핀 아래 물받이의 *물때·곰팡이를 씻고* 배수 통로까지 *살균*하여 냄새 걱정을 덜어드립니다", "송풍팬 날개에 붙은 먼지와 곰팡이를 꼼꼼히 씻어 냄새 없는 맑은 바람을 되찾았어요": "송풍팬 날개에 붙은 먼지와 곰팡이를 *꼼꼼히 씻어* *냄새 없는 맑은 바람*을 되찾아 드립니다", "벽과 침구, 가구를 꼼꼼히 덮고 에어컨 아래에 물받이 커버를 설치해 집을 지켰어요": "벽과 침구, 가구를 *꼼꼼히 덮고* 에어컨 아래 *물받이 커버*를 설치하여 고객님의 공간을 보호합니다", "필터의 묵은 먼지를 깨끗이 씻어 시원한 바람이 잘 나오게 했어요": "필터의 묵은 먼지를 *깨끗이 씻어* *시원한 바람*이 잘 나오도록 합니다", "물받이의 물때와 곰팡이를 씻고 살균해서 물 샘과 냄새 걱정을 덜어드려요": "물받이의 물때와 *곰팡이를 씻고* 살균하여 *물 샘과 냄새 걱정*을 덜어드립니다", "바람 나오는 크로스팬 날개 사이사이 곰팡이와 먼지를 정성껏 씻어냈어요": "바람이 나오는 크로스팬 날개 사이사이의 *곰팡이와 먼지를 정성껏 씻어냅니다*", "매장 바닥과 집기, 진열품을 꼼꼼히 덮어 영업에 지장 없게 작업 구역을 준비했어요": "매장 바닥과 집기, 진열품을 *꼼꼼히 덮어* 영업에 지장이 없도록 작업 구역을 준비합니다", "대형 필터에 쌓인 먼지와 기름때를 깨끗이 씻어 시원한 매장 공기를 되찾았어요": "대형 필터에 쌓인 먼지와 기름때를 *깨끗이 씻어* *시원한 매장 공기*를 되찾아 드립니다", "응축수가 고이는 물받이의 물때와 슬라임을 씻고 살균해서 악취와 누수 걱정을 덜었어요": "응축수가 고이는 물받이의 물때와 슬라임을 *씻고 살균*하여 *악취와 누수 걱정*을 덜어드립니다", "대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 씻어내 풍량을 되살렸어요": "대형 송풍팬에 두껍게 쌓인 먼지와 곰팡이를 *씻어내* *풍량을 되살려 드립니다*", "모든 부품을 제자리에 조립하고 시원한 바람과 배수 상태까지 직접 확인한 뒤 마무리했어요": "모든 부품을 제자리에 조립하고 *시원한 바람과 배수 상태까지 직접 확인*한 뒤 마무리했습니다", "패널과 송풍구 날개에 번진 곰팡이를 꼼꼼히 씻어 깨끗하게 되살렸어요": "패널과 송풍구 날개에 번진 *곰팡이를 꼼꼼히 씻어* 깨끗하게 되살렸습니다", "냉각핀 사이 낀 곰팡이와 오염을 고압으로 씻어 시원함을 되찾았어요": "냉각핀 사이에 낀 곰팡이와 오염을 *고압으로 씻어* *시원함을 되찾아 드립니다*"};
 function upgradeText(){
+  data.forms.forEach(f => { if(f.phone === '010-4721-0969, 010-9390-7057') f.phone = COMMON.phone; });
   data.forms.forEach((f,i) => {
     const marked = [...defaults(i).steps.map(x => x.desc), PARTS.panel.desc, PARTS.coil.desc];
     f.steps.forEach(st => {
@@ -973,6 +975,191 @@ function upgradeText(){
   });
   persist();
 }
+
+/* ===== 접근 권한: 초대 코드 (관리자가 켜고 끌 수 있음) ===== */
+const GH = {repo:'Leebyungki/joeunil-report', path:'access.json'};
+const AK = 'joeunil-access', ATK = 'joeunil-admin-token', ACODES = 'joeunil-admin-codes';
+const GRACE = 3*24*3600*1000;   // 인터넷이 안 될 때 마지막 확인 후 3일까지는 사용 가능
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2,'0')).join('');
+const normCode = s => s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const jget = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+async function checkCode(code){
+  let acc;
+  try{
+    const r = await fetch('access.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw 0;
+    acc = await r.json();
+  }catch(e){ return {r:'net'}; }
+  const hh = await sha(code);
+  const u = (acc.users || []).find(x => x.h === hh);
+  return !u ? {r:'none'} : u.on ? {r:'ok', name:u.name} : {r:'off'};
+}
+function sheet(){
+  let g = $('#gate');
+  if(!g){
+    g = document.createElement('div'); g.id = 'gate';
+    g.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#fdf1e7;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:48px 16px;box-sizing:border-box;font-family:inherit';
+    document.body.append(g);
+  }
+  return g;
+}
+function secretTap(el, fn){
+  let n = 0, t;
+  el.addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => n = 0, 1500); if(n >= 5){ n = 0; fn(); } });
+}
+const GCARD = 'width:100%;max-width:420px;background:#fff;border-radius:20px;padding:26px 22px;box-shadow:0 4px 18px rgba(242,107,15,.15)';
+const GBTN = 'font:inherit;font-weight:800;font-size:17px;padding:14px;border-radius:12px;border:0;background:#f26b0f;color:#fff;width:100%';
+const GINP = 'font:inherit;font-size:19px;padding:14px;border:2px solid #f1c9a8;border-radius:12px;width:100%;box-sizing:border-box;text-align:center;letter-spacing:2px;text-transform:uppercase';
+function lock(msg){
+  return new Promise(done => {
+    const g = sheet();
+    g.innerHTML = `<div style="${GCARD}"><div id="gT" style="font-size:22px;font-weight:900;text-align:center;color:#f26b0f">좋은일홈케어</div>
+      <div style="text-align:center;font-weight:700;margin:4px 0 18px">시공 리포트</div>
+      <div style="font-size:15px;margin-bottom:10px;text-align:center">관리자에게 받은 <b>초대 코드</b>를 입력해 주세요.</div>
+      <input id="gC" style="${GINP}" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters">
+      <div id="gM" style="color:#c0392b;font-weight:700;font-size:14px;min-height:20px;margin:10px 0;text-align:center">${msg || ''}</div>
+      <button id="gB" style="${GBTN}">확인</button></div>`;
+    secretTap($('#gT'), adminPanel);
+    const go = async () => {
+      const code = normCode($('#gC').value);
+      if(code.length < 8){ $('#gM').textContent = '코드를 정확히 입력해 주세요.'; return; }
+      $('#gB').disabled = true; $('#gM').style.color = '#6b5a4c'; $('#gM').textContent = '확인 중입니다…';
+      const res = await checkCode(code);
+      $('#gM').style.color = '#c0392b';
+      if(res.r === 'ok'){ localStorage.setItem(AK, JSON.stringify({code, name:res.name, okAt:Date.now()})); g.remove(); done(); return; }
+      $('#gB').disabled = false;
+      $('#gM').textContent = res.r === 'off' ? '사용이 중지된 코드입니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '인터넷 연결을 확인한 뒤 다시 눌러 주세요.' : '등록되지 않은 코드입니다.';
+    };
+    $('#gB').onclick = go;
+    $('#gC').onkeydown = e => { if(e.key === 'Enter') go(); };
+  });
+}
+async function gate(){
+  const saved = jget(AK, null);
+  if(!saved) return lock('');
+  const res = await checkCode(saved.code);
+  if(res.r === 'ok'){ saved.okAt = Date.now(); localStorage.setItem(AK, JSON.stringify(saved)); return; }
+  if(res.r === 'net' && Date.now() - saved.okAt < GRACE) return;
+  if(res.r !== 'net') localStorage.removeItem(AK);
+  return lock(res.r === 'off' ? '사용이 중지되었습니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '오랫동안 인터넷에 연결하지 않아 확인이 필요합니다. 연결 후 코드를 다시 입력해 주세요.' : '초대 코드를 다시 입력해 주세요.');
+}
+document.addEventListener('visibilitychange', async () => {   // 앱으로 돌아올 때마다 다시 확인
+  const s = jget(AK, null);
+  if(document.hidden || !s || $('#gate')) return;
+  const res = await checkCode(s.code);
+  if(res.r === 'ok'){ s.okAt = Date.now(); localStorage.setItem(AK, JSON.stringify(s)); }
+  else if(res.r === 'off' || res.r === 'none'){ localStorage.removeItem(AK); location.reload(); }
+});
+
+/* ---- 관리자 화면 (GitHub 에 access.json 을 저장) ---- */
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+const unb64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+const ghUrl = `https://api.github.com/repos/${GH.repo}/contents/${GH.path}`;
+const ghHead = tok => ({Authorization:'Bearer ' + tok, Accept:'application/vnd.github+json'});
+async function ghRead(tok){
+  const r = await fetch(ghUrl + '?t=' + Date.now(), {headers:ghHead(tok), cache:'no-store'});
+  if(r.status === 401 || r.status === 403) throw new Error('토큰이 맞지 않거나 권한이 없습니다.');
+  if(r.status === 404) return {sha:undefined, acc:{users:[]}};
+  if(!r.ok) throw new Error('불러오지 못했습니다. (' + r.status + ')');
+  const j = await r.json();
+  return {sha:j.sha, acc:JSON.parse(unb64(j.content))};
+}
+async function ghWrite(tok, acc, sha1, msg){
+  const r = await fetch(ghUrl, {method:'PUT', headers:ghHead(tok), body:JSON.stringify({message:msg, content:b64(JSON.stringify(acc,null,1)), sha:sha1})});
+  if(!r.ok) throw new Error('저장하지 못했습니다. (' + r.status + ')');
+}
+const newCode = () => {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', v = crypto.getRandomValues(new Uint8Array(12));
+  return [0,4,8].map(i => [...v.slice(i,i+4)].map(x => A[x % A.length]).join('')).join('-');
+};
+function adminPanel(){
+  const g = sheet();
+  const tok = () => localStorage.getItem(ATK) || '';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const close = () => { g.remove(); };
+  const askToken = (err) => {
+    g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:12px">관리자 화면</div>
+      <div style="font-size:14px;line-height:1.5;margin-bottom:10px">관리자 토큰을 한 번만 붙여 넣으면 이 폰에 저장됩니다.</div>
+      <input id="aT" type="password" style="${GINP};text-transform:none;letter-spacing:0;font-size:15px" placeholder="관리자 토큰" autocomplete="off">
+      <div style="color:#c0392b;font-weight:700;font-size:14px;min-height:20px;margin:10px 0;text-align:center">${esc(err||'')}</div>
+      <button id="aS" style="${GBTN}">저장하고 열기</button>
+      <button id="aX" style="${GBTN};background:#eee;color:#333;margin-top:8px">닫기</button></div>`;
+    $('#aS').onclick = () => { const v = $('#aT').value.trim(); if(v){ localStorage.setItem(ATK, v); show(); } };
+    $('#aX').onclick = close;
+  };
+  async function mutate(fn, msg){
+    const {sha:s1, acc} = await ghRead(tok());
+    acc.users = acc.users || [];
+    fn(acc);
+    await ghWrite(tok(), acc, s1, msg);
+  }
+  async function show(note){
+    if(!tok()) return askToken();
+    g.innerHTML = `<div style="${GCARD}">불러오는 중입니다…</div>`;
+    let acc;
+    try{ acc = (await ghRead(tok())).acc; }catch(e){ localStorage.removeItem(ATK); return askToken(e.message); }
+    const codes = jget(ACODES, {});
+    const rows = (acc.users || []).map(u => `<div style="border:1px solid #f1c9a8;border-radius:14px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(u.name)}</b>
+        <span style="font-weight:800;font-size:14px;color:${u.on ? '#1e8e3e' : '#c0392b'}">${u.on ? '● 사용 중' : '● 차단됨'}</span></div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button data-a="tg" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:${u.on ? '#c0392b' : '#1e8e3e'}">${u.on ? '차단하기' : '다시 허용'}</button>
+        <button data-a="cd" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#55504b">코드 보기</button>
+        <button data-a="rm" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#999">삭제</button></div></div>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 등록된 사람이 없습니다.</div>';
+    g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:4px">관리자 화면</div>
+      <div style="text-align:center;font-size:13px;color:#6b5a4c;margin-bottom:14px">차단하면 그 사람은 앱을 열 때 바로 잠깁니다.</div>
+      <div id="aN" style="color:#1e8e3e;font-weight:700;font-size:14px;min-height:18px;margin-bottom:8px;text-align:center">${esc(note||'')}</div>
+      ${rows}
+      <div style="display:flex;gap:6px;margin-top:14px"><input id="aName" style="${GINP};letter-spacing:0;font-size:16px;text-transform:none;padding:12px" placeholder="새 팀원 이름">
+        <button id="aAdd" style="${GBTN};width:110px;font-size:15px">코드 만들기</button></div>
+      <div id="aBox"></div>
+      <button id="aX" style="${GBTN};background:#eee;color:#333;margin-top:14px">닫기</button>
+      <button id="aTk" style="font:inherit;font-size:12px;color:#8a8580;background:none;border:0;width:100%;margin-top:10px">토큰 다시 입력</button></div>`;
+    const err = e => { $('#aN').style.color = '#c0392b'; $('#aN').textContent = e.message || String(e); };
+    const showCode = (name, code) => {
+      const text = `[좋은일홈케어 시공 리포트]\n${name}님 초대 코드: ${code}\n주소: https://leebyungki.github.io/joeunil-report/`;
+      $('#aBox').innerHTML = `<div style="background:#fff3e8;border-radius:14px;padding:14px;margin-top:12px;text-align:center">
+        <div style="font-size:13px;color:#6b5a4c">${esc(name)}님 초대 코드</div>
+        <div style="font-size:26px;font-weight:900;letter-spacing:2px;margin:6px 0">${code}</div>
+        <button id="aCp" style="${GBTN};font-size:15px;padding:11px">안내 문구 복사 / 보내기</button></div>`;
+      $('#aCp').onclick = async () => {
+        try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){ return; }
+        try{ await navigator.clipboard.writeText(text); $('#aCp').textContent = '복사했습니다'; }catch(e){ prompt('복사해서 보내 주세요', text); }
+      };
+    };
+    $('#aX').onclick = close;
+    $('#aTk').onclick = () => { localStorage.removeItem(ATK); askToken(); };
+    $('#aAdd').onclick = async () => {
+      const name = $('#aName').value.trim();
+      if(!name){ err({message:'이름을 입력해 주세요.'}); return; }
+      const code = newCode(), id = Date.now().toString(36);
+      $('#aAdd').disabled = true;
+      try{
+        const h = await sha(normCode(code));
+        await mutate(a => a.users.push({id, name, h, on:true}), '팀원 추가');
+        const c = jget(ACODES, {}); c[id] = code; localStorage.setItem(ACODES, JSON.stringify(c));
+        await show(name + '님을 추가했습니다.');
+        showCode(name, code);
+      }catch(e){ $('#aAdd').disabled = false; err(e); }
+    };
+    g.querySelectorAll('button[data-a]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.id, a = b.dataset.a, u = (acc.users || []).find(x => x.id === id);
+      if(a === 'cd'){
+        const c = codes[id];
+        if(c) showCode(u.name, c); else err({message:'이 폰에서 만든 코드가 아니라 볼 수 없습니다. 삭제 후 새로 만들어 주세요.'});
+        return;
+      }
+      if(a === 'rm' && !confirm(u.name + '님을 삭제할까요?')) return;
+      b.disabled = true;
+      try{
+        await mutate(x => { const t = x.users.find(y => y.id === id); if(!t) return; if(a === 'tg') t.on = !t.on; else x.users = x.users.filter(y => y.id !== id); }, a === 'tg' ? '권한 변경' : '팀원 삭제');
+        await show(a === 'tg' ? (u.on ? u.name + '님을 차단했습니다.' : u.name + '님을 다시 허용했습니다.') : u.name + '님을 삭제했습니다.');
+      }catch(e){ b.disabled = false; err(e); }
+    });
+  }
+  show();
+}
+
 if(inKakao){
   const bar = document.createElement('div');
   bar.style.cssText = 'position:sticky;top:0;z-index:20;background:#fff3cd;color:#5a3b00;padding:10px 12px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center';
@@ -984,6 +1171,8 @@ if(inKakao){
   $('#share').style.display = 'none';
 }
 (async () => {
+  await gate();
+  secretTap(document.querySelector('header h1'), adminPanel);
   upgradeText();
   setupAI();
   db = await openDB();
