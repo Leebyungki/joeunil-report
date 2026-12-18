@@ -555,13 +555,30 @@ function reasons(ctx, y){
   head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-30,O,'center');
   return y + ch + 26;
 }
-function fitHead(ctx,t,size,max){ head(ctx,size); while(ctx.measureText(t).width > max && size > 24) head(ctx,--size); }
+/* 전화번호 한 줄: 직함·이름은 진한 주황, 번호는 진한 검정. 글자 사이를 넓혀 읽기 쉽게 */
+function phoneRow(ctx, n, y){
+  const m = n.match(/^(.*?)\s*(\d[\d\-\s]*\d)$/), nm = m ? m[1].trim() : '', no = m ? m[2] : n;
+  const gap = nm ? 28 : 0;
+  const meas = sz => {
+    const sm = Math.round(sz*.7);
+    head(ctx,sm); ctx.letterSpacing = '2px'; const a = nm ? ctx.measureText(nm).width : 0;
+    head(ctx,sz); ctx.letterSpacing = '4px'; const b = ctx.measureText(no).width;
+    ctx.letterSpacing = '0px';
+    return [sm,a,b];
+  };
+  let sz = 46, r = meas(sz);
+  while(r[1] + gap + r[2] > 735 && sz > 26) r = meas(--sz);
+  const x0 = (W - (r[1] + gap + r[2]))/2;
+  if(nm){ head(ctx,r[0]); ctx.letterSpacing = '2px'; text(ctx,nm,x0,y,'#c4510a'); }
+  head(ctx,sz); ctx.letterSpacing = '4px'; text(ctx,no,x0 + r[1] + gap,y,INK);
+  ctx.letterSpacing = '0px';
+}
 function contact(ctx, y){
   const s = state;
   font(ctx,31,700);
   const area = s.area.trim() ? rich(ctx,s.area.trim(),745) : [];
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
-  const h = 40 + area.length*46 + 76 + phones.length*62 + 24;
+  const h = 40 + area.length*46 + 76 + phones.length*78 + 30;
   card(ctx,y,h);
   box(ctx,28,y,801,16,8,O);
   let ty = y + 74;
@@ -571,7 +588,7 @@ function contact(ctx, y){
   head(ctx,38); text(ctx,'상담 문의  좋은일홈케어',W/2,ty,INK,'center');
   ty += 34;
   head(ctx,44);
-  phones.forEach((n,k) => { fitHead(ctx,n,44,745); text(ctx,n,W/2,ty+48+k*62,O,'center'); });
+  phones.forEach((n,k) => phoneRow(ctx,n,ty+54+k*78));
   return y + h + 40;
 }
 
@@ -674,11 +691,7 @@ function paintSummary(ctx){
     });
     y += 62 + ph + 14;
   });
-  box(ctx,28,y,801,footH,22,O);
-  head(ctx,32); text(ctx,'상담 문의  좋은일홈케어',W/2,y+54,'#fff','center');
-  phones.forEach((n,k) => { fitHead(ctx,n,44,745); text(ctx,n,W/2,y+116+k*54,'#fff','center'); });
-  font(ctx,22,700); text(ctx,s.area.slice(0,38),W/2,y+footH-18,'#fff','center');
-  return y + footH + 36;
+  return contact(ctx,y) - 4;   // 블로그용과 똑같은 전화번호 칸
 }
 
 let mode = 'sum';   // 'sum' 고객용 1장, 'long' 블로그용 상세
