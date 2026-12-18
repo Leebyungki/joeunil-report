@@ -441,12 +441,15 @@ function card(ctx,y,h){
   box(ctx,28,y,801,h,26,'#fff');
   ctx.restore();
 }
-function drawQR(ctx,x,y,M){
-  const q = (QR.length+8)*M;
+/* 당근마켓 QR: 나중에 같은 형식의 줄(문자열 배열)을 넣으면 블로그 QR 왼쪽 자리에 나옵니다 */
+const DAN_QR = null;
+function drawQR(ctx,x,y,M,rows){
+  rows = rows || QR;
+  const q = (rows.length+8)*M;
   box(ctx,x,y,q,q,10,'#fff');
   ctx.save(); ctx.strokeStyle = '#eadfd5'; ctx.lineWidth = 2; rr(ctx,x,y,q,q,10); ctx.stroke(); ctx.restore();
   ctx.fillStyle = '#000';
-  QR.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(x+(i+4)*M, y+(j+4)*M, M, M); }));
+  rows.forEach((row,j) => [...row].forEach((v,i) => { if(v === '1') ctx.fillRect(x+(i+4)*M, y+(j+4)*M, M, M); }));
   return q;
 }
 function icon(ctx,kind,x,y){
@@ -485,8 +488,11 @@ function cover(ctx){
   });
   y -= 24;
   font(ctx,27,700);
-  for(const m of [`시공 기종  ${s.model}`, `시공 범위  ${s.scope}`, `시공일  ${workDate(s)}`])
+  for(const m of [`시공 기종  ${s.model}`, `시공 범위  ${s.scope}`])
     for(const l of rich(ctx,m,790)){ text(ctx,l.map(x => x.c).join(''),W/2,y,'#56524d','center'); y += 40; }
+  { const dt = '시공일  ' + workDate(s); font(ctx,31,800); const dw = ctx.measureText(dt).width;
+    ctx.fillStyle = HL; ctx.fillRect((W-dw)/2-12,y-24,dw+24,40);
+    text(ctx,dt,W/2,y+6,INK,'center'); y += 52; }
   return y + 4;
 }
 function runner(ctx, n){
@@ -516,14 +522,14 @@ function step(ctx, i, y, ph){
 
   let cy = y + 108;
   if(st.two){
-    photo(ctx,pkey(i+'-0'),52,cy,354,ph,'세척 전','#55504b');
-    photo(ctx,pkey(i+'-1'),451,cy,354,ph,'세척 후',O);
+    photo(ctx,pkey(i+'-0'),52,cy,354,ph,'세척 전','#55504b','contain');
+    photo(ctx,pkey(i+'-1'),451,cy,354,ph,'세척 후',O,'contain');
     const my = cy + ph/2;
     box(ctx,401,my-28,55,56,28,'#fff');
     ctx.strokeStyle = O; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(414,my); ctx.lineTo(443,my); ctx.moveTo(431,my-12); ctx.lineTo(443,my); ctx.lineTo(431,my+12); ctx.stroke();
   }else{
-    photo(ctx,pkey(i+'-0'),52,cy,753,ph,LABELS[i] || '작업 사진',O);
+    photo(ctx,pkey(i+'-0'),52,cy,753,ph,LABELS[i] || '작업 사진',O,'contain');
   }
   cy += ph;
   if(desc.length){
@@ -555,9 +561,10 @@ function reasons(ctx, y){
     py += ls.length*46 + 28;
   });
   /* 오른쪽 빈 공간에 블로그 QR */
-  const M = 4, q = (QR.length+8)*M, bx = 797 - q, by = y + 24;
+  const M = 3, q = (QR.length+8)*M, bx = 797 - q, by = y + 24;
   drawQR(ctx,bx,by,M);
-  font(ctx,21,800); text(ctx,'블로그 바로가기',bx+q/2,by+q+30,O,'center');
+  font(ctx,20,800); text(ctx,'블로그 바로가기',bx+q/2,by+q+28,O,'center');
+  if(DAN_QR){ const dx = bx - q - 16; drawQR(ctx,dx,by,M,DAN_QR); font(ctx,20,800); text(ctx,'당근 바로가기',dx+q/2,by+q+28,O,'center'); }   // 왼쪽 자리는 비워 둠
   head(ctx,30); text(ctx,'고객님의 건강한 공기를 지켜드리겠습니다',W/2,y+ch-30,O,'center');
   return y + ch + 26;
 }
@@ -578,7 +585,7 @@ function closing(ctx, y){
   if(!rows.length) return y;
   font(ctx,27,700);
   const lines = rows.map(r => rich(ctx,r[1],585));
-  const hs = lines.map(l => Math.max(l.length*40,40) + 26);
+  const hs = lines.map(l => Math.max(l.length*40,40) + 18);
   const h = 8 + hs.reduce((a,b) => a + b, 0) + 8;
   card(ctx,y,h);
   let ry = y + 8;
@@ -586,14 +593,20 @@ function closing(ctx, y){
     const rh = hs[k];
     font(ctx,21,800);
     const cw = ctx.measureText(r[0]).width + 32;
-    box(ctx,48,ry+13,cw,40,20,O);
-    text(ctx,r[0],48+cw/2,ry+41,'#fff','center');
+    box(ctx,48,ry+9,cw,40,20,O);
+    text(ctx,r[0],48+cw/2,ry+37,'#fff','center');
     font(ctx,27,700);
-    lines[k].forEach((l,n) => richLine(ctx,l,48+cw+22,ry+43+n*40,27,INK));
+    lines[k].forEach((l,n) => richLine(ctx,l,48+cw+22,ry+39+n*40,27,INK));
     if(k < rows.length-1){ ctx.fillStyle = '#f3e3d3'; ctx.fillRect(48,ry+rh-1,761,2); }
     ry += rh;
   });
   return y + h + 22;
+}
+/* 사진 비율에 맞춰 칸 높이를 정하되 lo~hi 사이로 제한 (사진은 잘리지 않고 전체가 보임) */
+function fitH(keys, w, lo, hi){
+  let a = 0;
+  keys.forEach(k => { const p = photos[k]; if(p && p.img.width) a = Math.max(a, p.img.height / p.img.width); });
+  return a ? Math.max(lo, Math.min(hi, Math.round(w*a))) : null;
 }
 function phoneRow(ctx, n, y){
   const m = n.match(/^(.*?)\s*(\d[\d\-\s]*\d)$/), nm = m ? m[1].trim() : '', no = m ? m[2] : n;
@@ -629,28 +642,28 @@ function charCircle(ctx, key, cx, cy, r){   // 캐릭터를 흰 테두리 원 �
 function contact(ctx, y){
   const s = state;
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
-  const h = 208 + phones.length*104;
+  const h = 178 + phones.length*96;
   /* 주황 바탕 상자: 눈에 확 띄고 바로 전화하고 싶어지게 */
   ctx.save();
   ctx.shadowColor = 'rgba(200,80,0,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
   const g = ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,'#ff8f33'); g.addColorStop(1,'#f26b0f');
   rr(ctx,28,y,801,h,30); ctx.fillStyle = g; ctx.fill();
   ctx.restore();
-  charCircle(ctx,'ac',128,y+98,76);
-  charCircle(ctx,'man',729,y+98,76);
+  charCircle(ctx,'ac',126,y+84,68);
+  charCircle(ctx,'man',731,y+84,68);
   head(ctx,40);
-  text(ctx,'고객님, 편하게',W/2,y+78,'#fff','center');
-  text(ctx,'전화 주세요',W/2,y+128,'#fff','center');
+  text(ctx,'고객님 편하게',W/2,y+68,'#fff','center');
+  text(ctx,'전화 주세요',W/2,y+114,'#fff','center');
   let sz = 22; font(ctx,sz,700);
   const area = (s.area || '').trim();
   while(area && ctx.measureText(area).width > 420 && sz > 14) font(ctx,--sz,700);
-  if(area) text(ctx,area,W/2,y+170,'#fff3e6','center');
+  if(area) text(ctx,area,W/2,y+152,'#fff3e6','center');
   phones.forEach((n,k) => {
-    const py = y + 196 + k*104;
+    const py = y + 172 + k*96;
     ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
-    box(ctx,52,py,753,88,44,'#fff');
+    box(ctx,52,py,753,82,41,'#fff');
     ctx.restore();
-    phoneRow(ctx,n,py+58);
+    phoneRow(ctx,n,py+55);
   });
   return y + h + 40;
 }
@@ -658,14 +671,18 @@ function contact(ctx, y){
 /* 블로그용 상세: 모든 내용을 긴 한 장으로 */
 function paintLong(ctx){
   let y = reasons(ctx, cover(ctx));   // 블로그 QR 이 든 칸은 위쪽(화면 가장자리에 안 가려지는 곳)
-  for(let i=0; i<5; i++) y = step(ctx, i, y, state.steps[i].two ? 380 : 480);
+  for(let i=0; i<5; i++){
+    const two = state.steps[i].two;
+    const hh = two ? fitH([pkey(i+'-0'),pkey(i+'-1')],354,300,520) : fitH([pkey(i+'-0')],753,360,640);
+    y = step(ctx, i, y, hh || (two ? 380 : 480));
+  }
   return contact(ctx, closing(ctx, y)) + 8;
 }
 
 /* 고객용 1장: 핸드폰 한 화면에 전·후가 모두 들어오게 */
 const SHORTS = [['필터','*묵은 먼지*를 씻어냈습니다'], ['드레인','*곰팡이·물때*를 제거했습니다'], ['송풍팬','*먼지·냄새*를 씻어냈습니다'],
   ['패널','*날개 곰팡이*를 씻어냈습니다'], ['열교환','*냉각핀 오염*을 씻어냈습니다'], ['보양','*꼼꼼한 보양*'], ['조립','*작동 점검*을 마쳤습니다']];
-const NOTE0 = '*고객님,* 믿고 맡겨 주셔서 감사합니다';
+const NOTE0 = '*고객님* 믿고 맡겨 주셔서 감사합니다';
 const LINES = {
   '필터':{dust:'*묵은 먼지*를 말끔히 씻었습니다', mold:'*곰팡이*까지 깨끗이 씻었습니다', grime:'*찌든 때*까지 깨끗이 씻었습니다', slime:'*끈적한 오염*을 씻어냈습니다'},
   '드레인':{mold:'*곰팡이·물때*를 제거했습니다', slime:'*끈적한 물때*를 제거했습니다', dust:'*먼지·물때*를 씻어냈습니다', grime:'*찌든 물때*를 씻어냈습니다'},
@@ -686,30 +703,31 @@ function paintSummary(ctx){
   const brand = '좋은일홈케어', bw = ctx.measureText(brand).width + 52;
   box(ctx,(W-bw)/2,y,bw,50,25,O);
   text(ctx,brand,W/2,y+36,'#fff','center');
-  y += 108;
+  y += 90;
   const t1 = `${s.region} ${s.product}` + (s.count ? `(${s.count}대)` : '');
   let size = 50;
   head(ctx,size);
   while(ctx.measureText(t1).width > 805 && size > 28) head(ctx,--size);
   text(ctx,t1,W/2,y,INK,'center');
-  y += 58;
+  y += 54;
   head(ctx,40);
   const t2 = '분해세척 전 → 후', w2 = ctx.measureText(t2).width;
   ctx.fillStyle = HL; ctx.fillRect((W-w2)/2-6, y-16, w2+12, 24);
   text(ctx,t2,W/2,y,O,'center');
-  font(ctx,23,700); text(ctx,'시공일  ' + workDate(s),W/2,y+38,'#8a6a50','center');
-  y += 62;
+  { const dt = '시공일  ' + workDate(s); font(ctx,30,800); const dw = ctx.measureText(dt).width;
+    ctx.fillStyle = HL; ctx.fillRect((W-dw)/2-12,y+14,dw+24,36);
+    text(ctx,dt,W/2,y+42,INK,'center'); }
+  y += 60;
 
   font(ctx,32,800);
   const own = (s.note || '').trim();
-  const note = own ? rich(ctx,own,560).slice(0,3) : [rich(ctx,'*고객님,*',560)[0], rich(ctx,'믿고 맡겨 주셔서 감사합니다',560)[0]];
+  const note = own ? rich(ctx,own,460).slice(0,3) : [rich(ctx,'*고객님*',460)[0], rich(ctx,'믿고 맡겨 주셔서 감사합니다',460)[0]];
   const nM = 3, nq = (QR.length+8)*nM;
-  const noteBoxH = Math.max(nq + 62, 44 + note.length*48);
+  const noteBoxH = Math.max(nq + 44, 40 + note.length*48);
   const noteH = noteBoxH + 14;
   const phones = s.phone.split(/[,\n\/]+/).map(x => x.trim()).filter(Boolean);
   const footH = 126 + phones.length*54;
 
-  const ph = 216;   // 짧게: 사진 칸 크기를 줄여 이미지 전체 길이를 줄임
 
   box(ctx,28,y,801,noteBoxH,18,'#fff');
   box(ctx,28,y,9,noteBoxH,4,O);
@@ -718,11 +736,13 @@ function paintSummary(ctx){
   note.forEach((l,n) => richLine(ctx,l,60,t0+n*48,32,INK));
   const nqx = 811 - nq, nqy = y + 14;
   drawQR(ctx,nqx,nqy,nM);
+  if(DAN_QR){ const dx = nqx - nq - 14; drawQR(ctx,dx,nqy,nM,DAN_QR); font(ctx,19,700); text(ctx,'당근 바로가기',dx+nq/2,nqy+nq+26,'#6b5a4c','center'); }
   font(ctx,19,700); text(ctx,'블로그 바로가기',nqx+nq/2,nqy+nq+26,'#6b5a4c','center');
   y += noteH;
   for(const i of pairs){
     const st = s.steps[i];
-    card(ctx,y,62+ph);
+    const ph = fitH([pkey(i+'-0'),pkey(i+'-1')],381,184,214) || 200;
+    card(ctx,y,56+ph);
     let fs = 30;
     head(ctx,fs);
     const title = st.title.replace(/\(.*?\)/,'').replace(/ ?세척$/,'');
@@ -732,29 +752,29 @@ function paintSummary(ctx){
     while(ctx.measureText(shortText(st,i).replace(/\*/g,'')).width > 735-tw && fs > 20) font(ctx,--fs,800);
     const line = rich(ctx,shortText(st,i),735-tw)[0] || [];
     richLine(ctx,line, 809 - ctx.measureText(line.map(x => x.c).join('')).width, y+42, fs, '#2f2c29');
-    photo(ctx,pkey(i+'-0'),40,y+58,381,ph-6,'전','#55504b','contain');
-    photo(ctx,pkey(i+'-1'),436,y+58,381,ph-6,'후',O,'contain');
-    const my = y + 58 + (ph-6)/2;
+    photo(ctx,pkey(i+'-0'),40,y+54,381,ph-6,'전','#55504b','contain');
+    photo(ctx,pkey(i+'-1'),436,y+54,381,ph-6,'후',O,'contain');
+    const my = y + 54 + (ph-6)/2;
     box(ctx,405,my-24,47,48,24,'#fff');
     ctx.strokeStyle = O; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); ctx.moveTo(417,my); ctx.lineTo(440,my); ctx.moveTo(430,my-10); ctx.lineTo(440,my); ctx.lineTo(430,my+10); ctx.stroke();
-    y += 62 + ph + 14;
+    y += 56 + ph + 12;
   }
-  const qh = 176;
   ones.forEach(i => {   // 조립 완료: 전·후 칸과 같은 크기 + 마무리 점검 목록
-    card(ctx,y,62+qh);
+    const qh = fitH([pkey(i+'-0')],381,150,176) || 160;
+    card(ctx,y,56+qh);
     head(ctx,30); text(ctx,s.steps[i].title,48,y+42,INK);
-    photo(ctx,pkey(i+'-0'),40,y+58,381,qh-6,'완료',O,'contain');
-    box(ctx,436,y+58,381,qh-6,18,OL);
+    photo(ctx,pkey(i+'-0'),40,y+54,381,qh-6,'완료',O,'contain');
+    box(ctx,436,y+54,381,qh-6,18,OL);
     const items = ['정상 작동 확인','냉방 풍량 확인','배수 상태 확인'], rowH = (qh-6)/items.length;
     items.forEach((t,k) => {
-      const cy = y + 58 + rowH*k + rowH/2;
+      const cy = y + 54 + rowH*k + rowH/2;
       ctx.beginPath(); ctx.arc(474,cy,19,0,Math.PI*2); ctx.fillStyle = O; ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(465,cy); ctx.lineTo(472,cy+8); ctx.lineTo(484,cy-8); ctx.stroke();
       font(ctx,32,800); text(ctx,t,508,cy+11,INK);
     });
-    y += 62 + ph + 14;
+    y += 56 + qh + 12;
   });
   return contact(ctx,closing(ctx,y)) - 4;   // 블로그용과 똑같은 전화번호 칸
 }
