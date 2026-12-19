@@ -5,6 +5,13 @@
    "name": "관리자 이병기",
    "h": "a111d974f1c7096f0f696515a5d9145cac403a44339ec6f7d2f04d2e98b4f9fe",
    "on": true
+  },
+  {
+   "id": "staff1",
+   "name": "직원 1",
+   "h": "a35b8a5eae4789dbac79861d612894cd7438cac2f60030735bde8c9711aa0e78",
+   "on": true,
+   "role": "staff"
   }
  ]
 }
