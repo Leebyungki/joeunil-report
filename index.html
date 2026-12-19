@@ -824,7 +824,7 @@ $('#tabEdit').onclick = () => show(false);
 $('#tabView').onclick = () => show(true);
 $('#back').onclick = () => show(false);
 let out = [];   // 마지막으로 만든 이미지들 {url, file}
-$('#close').onclick = () => $('#overlay').style.display = 'none';
+$('#close').onclick = () => { $('#overlay').style.display = 'none'; if(typeof applyLock === 'function') applyLock(); };
 async function downloadAll(){
   for(const o of out){
     const a = document.createElement('a'); a.href = o.url; a.download = o.file.name; a.click();
@@ -869,24 +869,33 @@ async function saveImage(kind){
     $('#ovMsg').innerHTML = (inKakao ? '카카오톡 안에서는 저장과 공유가 막힙니다. <b>브라우저로 열기</b>를 눌러 다시 만들어 주세요. (임시로는 사진을 길게 눌러 저장)' : '갤러리에 저장했습니다. <b>공유</b>를 누르면 카카오톡·당근·텔레그램으로 보낼 수 있습니다.') + (fontsOk ? '' : '<br>글꼴을 받지 못해 기본 글꼴로 만들었습니다.');
     $('#overlay').style.display = 'block';
     $('#overlay').scrollTop = 0;
+    afterSave(kind, small[0]);
     if(!inKakao) await downloadAll();
   }catch(e){
     alert('이미지를 만들지 못했습니다. 다시 눌러 주세요.');
   }finally{ btns.forEach(b => b.disabled = false); }
 }
-$('#reset').onclick = () => {
-  if(!confirm(`[${TYPES[data.type].tab}] 폼의 사진과 코멘트를 지우고 새 현장을 시작할까요?\n전화번호와 현장 정보는 남습니다.`)) return;
+async function resetSite(auto){
+  const j = data.jobs[data.type];
+  if(!isAdmin() && j && !j.closed && Object.keys(photos).some(k => k.startsWith(data.type+'-'))){
+    try{ await syncJob({sum: await reportURL('sum')}, true); }catch(e){}
+  }
+  delete data.jobs[data.type];
   Object.keys(photos).filter(k => k.startsWith(data.type+'-')).forEach(removePhoto);
   data.forms[data.type].steps = defaults(data.type).steps; data.forms[data.type].note = ''; data.forms[data.type].date = ''; data.forms[data.type].next = ''; persist();
   buildForm();
   batch = []; drawBatch(); $('#aiMsg').textContent = '';
   buildSteps(); show(false);
+}
+$('#reset').onclick = () => {
+  if(!confirm(`[${TYPES[data.type].tab}] 폼의 사진과 코멘트를 지우고 새 현장을 시작할까요?\n전화번호와 현장 정보는 남습니다.`)) return;
+  resetSite();
 };
 
 TAB_ORDER.forEach(i => {
   const t = TYPES[i];
   const b = document.createElement('button'); b.textContent = t.tab; b.dataset.t = i;
-  b.onclick = () => { pick(i); batch = []; drawBatch(); $('#aiMsg').textContent = ''; persist(); buildForm(); if($('#previewTab').style.display === 'block') render(); window.scrollTo(0,0); };
+  b.onclick = () => { pick(i); batch = []; drawBatch(); $('#aiMsg').textContent = ''; persist(); buildForm(); applyLock(); if($('#previewTab').style.display === 'block') render(); window.scrollTo(0,0); };
   $('#types').append(b);
 });
 
@@ -1103,7 +1112,7 @@ async function checkCode(code){
   }catch(e){ return {r:'net'}; }
   const hh = await sha(code);
   const u = (acc.users || []).find(x => x.h === hh);
-  return !u ? {r:'none'} : u.on ? {r:'ok', name:u.name} : {r:'off'};
+  return !u ? {r:'none'} : u.on ? {r:'ok', name:u.name, role:(u.id === 'owner' || u.role === 'admin') ? 'admin' : 'staff'} : {r:'off'};
 }
 function sheet(){
   let g = $('#gate');
@@ -1137,7 +1146,7 @@ function lock(msg){
       $('#gB').disabled = true; $('#gM').style.color = '#6b5a4c'; $('#gM').textContent = '확인 중입니다…';
       const res = await checkCode(code);
       $('#gM').style.color = '#c0392b';
-      if(res.r === 'ok'){ localStorage.setItem(AK, JSON.stringify({code, name:res.name, okAt:Date.now()})); g.remove(); done(); return; }
+      if(res.r === 'ok'){ localStorage.setItem(AK, JSON.stringify({code, name:res.name, role:res.role, okAt:Date.now()})); g.remove(); done(); return; }
       $('#gB').disabled = false;
       $('#gM').textContent = res.r === 'off' ? '사용이 중지된 코드입니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '인터넷 연결을 확인한 뒤 다시 눌러 주세요.' : '등록되지 않은 코드입니다.';
     };
@@ -1149,7 +1158,7 @@ async function gate(){
   const saved = jget(AK, null);
   if(!saved) return lock('');
   const res = await checkCode(saved.code);
-  if(res.r === 'ok'){ saved.okAt = Date.now(); localStorage.setItem(AK, JSON.stringify(saved)); return; }
+  if(res.r === 'ok'){ saved.okAt = Date.now(); saved.role = res.role; localStorage.setItem(AK, JSON.stringify(saved)); return; }
   if(res.r === 'net' && Date.now() - saved.okAt < GRACE) return;
   if(res.r !== 'net') localStorage.removeItem(AK);
   return lock(res.r === 'off' ? '사용이 중지되었습니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '오랫동안 인터넷에 연결하지 않아 확인이 필요합니다. 연결 후 코드를 다시 입력해 주세요.' : '초대 코드를 다시 입력해 주세요.');
@@ -1158,9 +1167,162 @@ document.addEventListener('visibilitychange', async () => {   // 앱으로 돌�
   const s = jget(AK, null);
   if(document.hidden || !s || $('#gate')) return;
   const res = await checkCode(s.code);
-  if(res.r === 'ok'){ s.okAt = Date.now(); localStorage.setItem(AK, JSON.stringify(s)); }
+  if(res.r === 'ok'){ s.okAt = Date.now(); s.role = res.role; localStorage.setItem(AK, JSON.stringify(s)); }
   else if(res.r === 'off' || res.r === 'none'){ localStorage.removeItem(AK); location.reload(); }
 });
+
+
+/* ===== 서버(Cloudflare) 연동: 직원 작업을 관리자만 볼 수 있게 보관 ===== */
+const API = 'https://delicate-snow-820c.happyangel177.workers.dev';
+const myRole = () => (jget(AK,null) || {}).role || 'staff';
+const isAdmin = () => myRole() === 'admin';
+async function api(path, opt = {}){
+  const s = jget(AK,null);
+  const h = {'x-code': s ? s.code : ''};
+  if(opt.body) h['content-type'] = 'application/json';
+  const r = await fetch(API + path, {...opt, headers:h});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw Object.assign(new Error(j.error || ('오류 ' + r.status)), {status:r.status});
+  return j;
+}
+data.jobs = data.jobs || {};
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function jobOf(){
+  if(!data.jobs[data.type]) data.jobs[data.type] = {id:newId(), closed:false, pending:''};
+  return data.jobs[data.type];
+}
+const repMem = {};   // 작업 번호 -> {sum, long}
+const blobURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+function jobPayload(reports){
+  const t = data.type, pre = t + '-', ph = {}, cond = {};
+  Object.keys(photos).filter(k => k.startsWith(pre)).forEach(k => ph[k] = photos[k].url);
+  Object.keys(data.cond || {}).filter(k => k.startsWith(pre)).forEach(k => cond[k] = data.cond[k]);
+  return {v:1, ti:t, r:data.shared.region, d:workDate(state), t:TYPES[t].tab, p:Object.keys(ph).length, form:data.forms[t], shared:data.shared, cond, photos:ph, reports};
+}
+async function reportURL(kind){
+  await needFonts();
+  const cv = drawImage1(kind), c = document.createElement('canvas');
+  c.width = 1080; c.height = Math.round(cv.height * 1080 / cv.width);
+  c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .9);
+}
+async function syncJob(reps, close){
+  const j = jobOf();
+  repMem[j.id] = {...(repMem[j.id] || {}), ...reps};
+  try{
+    await api('/job/' + j.id, {method:'PUT', body:JSON.stringify(jobPayload(repMem[j.id]))});
+    if(close) await api('/job/' + j.id + '/close', {method:'POST'});
+    j.pending = ''; persist(); return true;
+  }catch(e){
+    if(e.status === 403 || e.status === 401){ j.pending = ''; persist(); return 'denied'; }
+    j.pending = close ? 'close' : 'put'; persist(); return false;
+  }
+}
+async function retryPending(){
+  if(isAdmin()) return;
+  const prev = data.type;
+  for(const t of Object.keys(data.jobs)){
+    const j = data.jobs[t];
+    if(!j || !j.pending) continue;
+    pick(+t);
+    try{ const rep = {sum: await reportURL('sum')}; await syncJob(rep, j.pending === 'close' || j.closed); }catch(e){}
+  }
+  pick(prev);
+}
+window.addEventListener('online', retryPending);
+
+/* 직원: 한 집을 보내면 마감, 다음 집은 새 현장으로 바로 시작 */
+function applyLock(){
+  let g = $('#jlock'); const j = data.jobs[data.type];
+  const need = !isAdmin() && j && j.closed;
+  if(!need){ if(g) g.remove(); return; }
+  if(!g){
+    g = document.createElement('div'); g.id = 'jlock';
+    g.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#fdf1e7;display:flex;justify-content:center;align-items:center;padding:20px;box-sizing:border-box';
+    document.body.append(g);
+  }
+  g.innerHTML = `<div style="${GCARD};text-align:center"><div style="font-size:21px;font-weight:900;color:#f26b0f;margin-bottom:10px">이 집 작업이 끝났습니다</div>
+    <div style="font-size:15px;line-height:1.6;margin-bottom:6px">리포트를 보냈고, 이 집은 더 이상 고칠 수 없습니다.</div>
+    <div style="font-size:14px;color:#6b5a4c;margin-bottom:18px;min-height:20px" id="jlMsg">${j.pending ? '인터넷이 연결되면 관리자에게 자동 전달됩니다.' : '관리자에게 전달되었습니다.'}</div>
+    <button id="jlNew" style="${GBTN}">다음 집 시작하기</button></div>`;
+  $('#jlNew').onclick = async () => { await resetSite(true); g.remove(); };
+}
+function applyRole(){
+  const staff = !isAdmin();
+  $('#saveLong').style.display = staff ? 'none' : '';
+  const ex = $('#aiExport'); if(ex && ex.parentElement) ex.parentElement.style.display = staff ? 'none' : '';
+  applyLock();
+}
+async function afterSave(kind, smallBlob){
+  const msg = $('#ovMsg'); const note = document.createElement('div');
+  note.style.cssText = 'margin-top:8px;font-weight:700;color:#c4510a'; msg.append(note);
+  const j = data.jobs[data.type];
+  try{
+    const rep = {}; rep[kind] = await blobURL(smallBlob);
+    if(isAdmin()){
+      if(j && j.edit){ const ok = await syncJob(rep, false); note.textContent = ok === true ? '서버의 작업도 함께 수정했습니다.' : '서버에 저장하지 못했습니다.'; }
+      return;
+    }
+    if(kind !== 'sum'){ return; }
+    note.textContent = '관리자에게 전달하는 중입니다…';
+    const jj = jobOf(); jj.closed = true; persist();
+    const ok = await syncJob(rep, true);
+    note.textContent = ok === true ? '관리자에게 전달되었습니다. 닫으면 이 집은 마감됩니다.' : '인터넷이 연결되면 관리자에게 자동 전달됩니다. 닫으면 이 집은 마감됩니다.';
+  }catch(e){ note.textContent = ''; }
+}
+
+/* 관리자: 직원이 올린 작업 목록·사진 원본·리포트 */
+async function jobsPanel(back){
+  const g = sheet(), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  g.innerHTML = `<div style="${GCARD}">작업 목록을 불러오는 중입니다…</div>`;
+  let jobs;
+  try{ jobs = (await api('/jobs')).jobs; }catch(e){ g.innerHTML = `<div style="${GCARD}"><div style="color:#c0392b;font-weight:700;text-align:center;margin-bottom:12px">불러오지 못했습니다. (${esc(e.message)})</div><button id="jB" style="${GBTN}">뒤로</button></div>`; $('#jB').onclick = back; return; }
+  const rows = jobs.map(j => `<button data-id="${j.id}" style="font:inherit;text-align:left;width:100%;border:1px solid #f1c9a8;background:#fff;border-radius:14px;padding:12px;margin-bottom:8px">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(j.r || '(지역 없음)')} ${esc(j.t || '')}</b><span style="font-weight:800;font-size:13px;color:${j.c ? '#1e8e3e' : '#c4510a'}">${j.c ? '● 마감' : '● 작성 중'}</span></div>
+    <div style="font-size:13px;color:#6b5a4c;margin-top:4px">${esc(j.n || '')} · ${esc(j.d || '')} · 사진 ${j.p | 0}장</div></button>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 올라온 작업이 없습니다.</div>';
+  g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:12px">작업 목록</div>${rows}
+    <button id="jB" style="${GBTN};background:#eee;color:#333;margin-top:8px">뒤로</button></div>`;
+  $('#jB').onclick = back;
+  g.querySelectorAll('button[data-id]').forEach(b => b.onclick = () => jobDetail(b.dataset.id, () => jobsPanel(back), back));
+}
+async function jobDetail(id, back, home){
+  const g = sheet();
+  g.innerHTML = `<div style="${GCARD}">불러오는 중입니다…</div>`;
+  let j;
+  try{ j = await api('/job/' + id); }catch(e){ g.innerHTML = `<div style="${GCARD}">불러오지 못했습니다. (${e.message})<button id="jB" style="${GBTN};margin-top:12px">뒤로</button></div>`; $('#jB').onclick = back; return; }
+  const reps = Object.entries(j.reports || {}).map(([k,u]) => `<div style="font-weight:800;margin:8px 0 4px">${k === 'sum' ? '고객용 리포트' : '블로그용 리포트'}</div><img src="${u}" style="width:100%;border-radius:10px"><a download="리포트_${k}.jpg" href="${u}" style="display:block;text-align:center;margin:6px 0;color:#c4510a;font-weight:700">저장</a>`).join('');
+  const names = Object.keys(j.photos || {}).sort();
+  const pics = names.map(k => `<div style="width:31%"><img src="${j.photos[k]}" style="width:100%;border-radius:8px"><a download="원본_${k}.jpg" href="${j.photos[k]}" style="display:block;text-align:center;font-size:12px;color:#c4510a">${k}</a></div>`).join('');
+  g.innerHTML = `<div style="${GCARD}"><div style="font-size:19px;font-weight:900;color:#f26b0f;text-align:center">${j.r || ''} ${j.t || ''}</div>
+    <div style="text-align:center;font-size:13px;color:#6b5a4c;margin-bottom:8px">${j.d || ''}</div>
+    ${reps || '<div style="text-align:center;color:#8a8580">아직 리포트가 없습니다.</div>'}
+    <div style="font-weight:800;margin:14px 0 6px">사진 원본 (${names.length}장)</div><div style="display:flex;flex-wrap:wrap;gap:2%;row-gap:8px">${pics}</div>
+    <button id="jEdit" style="${GBTN};margin-top:16px">이 앱에서 열어 고치기</button>
+    <div style="display:flex;gap:6px;margin-top:8px"><button id="jTg" style="${GBTN};background:#55504b;font-size:15px">마감 상태 바꾸기</button><button id="jDel" style="${GBTN};background:#c0392b;font-size:15px">삭제</button></div>
+    <div id="jN" style="color:#c0392b;font-weight:700;font-size:14px;min-height:18px;margin-top:8px;text-align:center"></div>
+    <button id="jB" style="${GBTN};background:#eee;color:#333;margin-top:6px">뒤로</button></div>`;
+  $('#jB').onclick = back;
+  $('#jEdit').onclick = async () => { $('#jEdit').disabled = true; await loadJob(j, id); g.remove(); };
+  $('#jTg').onclick = async () => {
+    try{ const list = (await api('/jobs')).jobs, cur = list.find(x => x.id === id); await api('/job/' + id + (cur && cur.c ? '/open' : '/close'), {method:'POST'}); $('#jN').style.color = '#1e8e3e'; $('#jN').textContent = cur && cur.c ? '마감을 풀었습니다.' : '마감했습니다.'; }catch(e){ $('#jN').textContent = e.message; }
+  };
+  $('#jDel').onclick = async () => {
+    if(!confirm('이 작업(사진·리포트)을 서버에서 지울까요? 되돌릴 수 없습니다.')) return;
+    try{ await api('/job/' + id, {method:'DELETE'}); back(); }catch(e){ $('#jN').textContent = e.message; }
+  };
+}
+async function loadJob(j, id){
+  const t = j.ti | 0, pre = t + '-';
+  pick(t);
+  Object.keys(photos).filter(k => k.startsWith(pre)).forEach(removePhoto);
+  data.forms[t] = j.form; data.shared.region = (j.shared || {}).region || data.shared.region;
+  data.cond = data.cond || {};
+  Object.assign(data.cond, j.cond || {});
+  for(const [k,u] of Object.entries(j.photos || {})){ await setPhoto(k, u); if(db) store().put(u, k); }
+  repMem[id] = j.reports || {};
+  data.jobs[t] = {id, closed:false, pending:'', edit:true};
+  persist(); pick(t); buildForm(); show(false); window.scrollTo(0,0);
+}
 
 /* ---- 관리자 화면 (GitHub 에 access.json 을 저장) ---- */
 const b64 = s => btoa(unescape(encodeURIComponent(s)));
@@ -1184,6 +1346,17 @@ const newCode = () => {
   return [0,4,8].map(i => [...v.slice(i,i+4)].map(x => A[x % A.length]).join('')).join('-');
 };
 function adminPanel(){
+  if(!isAdmin() && !localStorage.getItem(ATK) && jget(AK,null)) return;
+  const g = sheet();
+  g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:14px">관리자 화면</div>
+    ${jget(AK,null) ? `<button id="mJ" style="${GBTN};margin-bottom:8px">작업 목록 (직원 작업 보기)</button>` : ''}
+    <button id="mP" style="${GBTN};background:#55504b;margin-bottom:8px">사람·코드 관리</button>
+    <button id="mX" style="${GBTN};background:#eee;color:#333">닫기</button></div>`;
+  $('#mX').onclick = () => g.remove();
+  if($('#mJ')) $('#mJ').onclick = () => jobsPanel(() => adminPanel());
+  $('#mP').onclick = () => peoplePanel();
+}
+function peoplePanel(){
   const g = sheet();
   const tok = () => localStorage.getItem(ATK) || '';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1211,17 +1384,18 @@ function adminPanel(){
     try{ acc = (await ghRead(tok())).acc; }catch(e){ localStorage.removeItem(ATK); return askToken(e.message); }
     const codes = jget(ACODES, {});
     const rows = (acc.users || []).map(u => `<div style="border:1px solid #f1c9a8;border-radius:14px;padding:12px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(u.name)}</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(u.name)}</b> <span style="font-size:12px;font-weight:800;color:#c4510a">${(u.id === 'owner' || u.role === 'admin') ? '관리자' : '직원'}</span>
         <span style="font-weight:800;font-size:14px;color:${u.on ? '#1e8e3e' : '#c0392b'}">${u.on ? '● 사용 중' : '● 차단됨'}</span></div>
       <div style="display:flex;gap:6px;margin-top:10px">
         <button data-a="tg" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:${u.on ? '#c0392b' : '#1e8e3e'}">${u.on ? '차단하기' : '다시 허용'}</button>
+        <button data-a="rl" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#3a6ea5">${u.role === 'admin' ? '직원으로' : '관리자로'}</button>
         <button data-a="cd" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#55504b">코드 보기</button>
         <button data-a="rm" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#999">삭제</button></div></div>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 등록된 사람이 없습니다.</div>';
     g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:4px">관리자 화면</div>
       <div style="text-align:center;font-size:13px;color:#6b5a4c;margin-bottom:14px">차단하면 그 사람은 앱을 열 때 바로 잠깁니다.</div>
       <div id="aN" style="color:#1e8e3e;font-weight:700;font-size:14px;min-height:18px;margin-bottom:8px;text-align:center">${esc(note||'')}</div>
       ${rows}
-      <div style="display:flex;gap:6px;margin-top:14px"><input id="aName" style="${GINP};letter-spacing:0;font-size:16px;text-transform:none;padding:12px" placeholder="새 팀원 이름">
+      <div style="display:flex;gap:6px;margin-top:14px"><input id="aName" style="${GINP};letter-spacing:0;font-size:16px;text-transform:none;padding:12px" placeholder="새 팀원 이름"><select id="aRole" style="font:inherit;font-size:15px;border:2px solid #f1c9a8;border-radius:12px"><option value="staff">직원</option><option value="admin">관리자</option></select>
         <button id="aAdd" style="${GBTN};width:110px;font-size:15px">코드 만들기</button></div>
       <div id="aBox"></div>
       <button id="aX" style="${GBTN};background:#eee;color:#333;margin-top:14px">닫기</button>
@@ -1247,7 +1421,8 @@ function adminPanel(){
       $('#aAdd').disabled = true;
       try{
         const h = await sha(normCode(code));
-        await mutate(a => a.users.push({id, name, h, on:true}), '팀원 추가');
+        const role = $('#aRole').value;
+        await mutate(a => a.users.push({id, name, h, on:true, role}), '팀원 추가');
         const c = jget(ACODES, {}); c[id] = code; localStorage.setItem(ACODES, JSON.stringify(c));
         await show(name + '님을 추가했습니다.');
         showCode(name, code);
@@ -1263,8 +1438,8 @@ function adminPanel(){
       if(a === 'rm' && !confirm(u.name + '님을 삭제할까요?')) return;
       b.disabled = true;
       try{
-        await mutate(x => { const t = x.users.find(y => y.id === id); if(!t) return; if(a === 'tg') t.on = !t.on; else x.users = x.users.filter(y => y.id !== id); }, a === 'tg' ? '권한 변경' : '팀원 삭제');
-        await show(a === 'tg' ? (u.on ? u.name + '님을 차단했습니다.' : u.name + '님을 다시 허용했습니다.') : u.name + '님을 삭제했습니다.');
+        await mutate(x => { const t = x.users.find(y => y.id === id); if(!t) return; if(a === 'tg') t.on = !t.on; else if(a === 'rl') t.role = t.role === 'admin' ? 'staff' : 'admin'; else x.users = x.users.filter(y => y.id !== id); }, a === 'tg' || a === 'rl' ? '권한 변경' : '팀원 삭제');
+        await show(a === 'rl' ? u.name + '님의 종류를 바꿨습니다.' : a === 'tg' ? (u.on ? u.name + '님을 차단했습니다.' : u.name + '님을 다시 허용했습니다.') : u.name + '님을 삭제했습니다.');
       }catch(e){ b.disabled = false; err(e); }
     });
   }
@@ -1283,7 +1458,7 @@ if(inKakao){
 }
 (async () => {
   await gate();
-  secretTap(document.querySelector('header h1'), adminPanel);
+  secretTap(document.querySelector('header h1'), () => { if(isAdmin() || localStorage.getItem(ATK)) adminPanel(); });
   upgradeText();
   setupAI();
   db = await openDB();
@@ -1303,6 +1478,8 @@ if(inKakao){
     });
   }
   buildForm();
+  applyRole();
+  retryPending();
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
