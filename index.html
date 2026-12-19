@@ -1389,7 +1389,7 @@ function peoplePanel(){
       <div style="display:flex;gap:6px;margin-top:10px">
         <button data-a="tg" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:${u.on ? '#c0392b' : '#1e8e3e'}">${u.on ? '차단하기' : '다시 허용'}</button>
         <button data-a="rl" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#3a6ea5">${u.role === 'admin' ? '직원으로' : '관리자로'}</button>
-        <button data-a="cd" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#55504b">코드 보기</button>
+        <button data-a="cd" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#1e8e3e">보내기</button>
         <button data-a="rm" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#999">삭제</button></div></div>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 등록된 사람이 없습니다.</div>';
     g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:4px">관리자 화면</div>
       <div style="text-align:center;font-size:13px;color:#6b5a4c;margin-bottom:14px">차단하면 그 사람은 앱을 열 때 바로 잠깁니다.</div>
@@ -1402,11 +1402,12 @@ function peoplePanel(){
       <button id="aTk" style="font:inherit;font-size:12px;color:#8a8580;background:none;border:0;width:100%;margin-top:10px">토큰 다시 입력</button></div>`;
     const err = e => { $('#aN').style.color = '#c0392b'; $('#aN').textContent = e.message || String(e); };
     const showCode = (name, code) => {
-      const text = `[좋은일홈케어 시공 리포트]\n${name}님 초대 코드: ${code}\n주소: https://leebyungki.github.io/joeunil-report/`;
+      const text = `[좋은일홈케어 시공 리포트]\n${name}님 초대 코드: ${code}\n주소: https://leebyungki.github.io/joeunil-report/\n(크롬이나 삼성 인터넷으로 열어서 코드를 입력해 주세요)`;
       $('#aBox').innerHTML = `<div style="background:#fff3e8;border-radius:14px;padding:14px;margin-top:12px;text-align:center">
         <div style="font-size:13px;color:#6b5a4c">${esc(name)}님 초대 코드</div>
         <div style="font-size:26px;font-weight:900;letter-spacing:2px;margin:6px 0">${code}</div>
-        <button id="aCp" style="${GBTN};font-size:15px;padding:11px">안내 문구 복사 / 보내기</button></div>`;
+        <button id="aCp" style="${GBTN};font-size:16px;padding:13px;background:#1e8e3e">${esc(name)}님에게 보내기</button>\n        <div style="font-size:12px;color:#6b5a4c;margin-top:8px">카카오톡·문자 등을 고르면 안내 문구와 코드가 한 번에 전달됩니다.</div></div>`;
+      $('#aBox').scrollIntoView({behavior:'smooth', block:'center'});
       $('#aCp').onclick = async () => {
         try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){ return; }
         try{ await navigator.clipboard.writeText(text); $('#aCp').textContent = '복사했습니다'; }catch(e){ prompt('복사해서 보내 주세요', text); }
@@ -1431,8 +1432,18 @@ function peoplePanel(){
     g.querySelectorAll('button[data-a]').forEach(b => b.onclick = async () => {
       const id = b.dataset.id, a = b.dataset.a, u = (acc.users || []).find(x => x.id === id);
       if(a === 'cd'){
-        const c = codes[id];
-        if(c) showCode(u.name, c); else err({message:'이 폰에서 만든 코드가 아니라 볼 수 없습니다. 삭제 후 새로 만들어 주세요.'});
+        let c = codes[id];
+        if(!c){
+          if(!confirm(u.name + '님의 코드는 이 폰에 없어 새 코드를 만들어야 합니다.\n전에 보낸 코드는 쓸 수 없게 됩니다. 새 코드를 만들어 보낼까요?')) return;
+          b.disabled = true;
+          try{
+            c = newCode(); const hh = await sha(normCode(c));
+            await mutate(x => { const t = x.users.find(y => y.id === id); if(t){ t.h = hh; t.on = true; } }, '코드 다시 만들기');
+            const all = jget(ACODES, {}); all[id] = c; localStorage.setItem(ACODES, JSON.stringify(all));
+            await show(u.name + '님의 새 코드를 만들었습니다.');
+          }catch(e){ b.disabled = false; err(e); return; }
+        }
+        showCode(u.name, c);
         return;
       }
       if(a === 'rm' && !confirm(u.name + '님을 삭제할까요?')) return;
