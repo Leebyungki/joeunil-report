@@ -5,13 +5,6 @@
    "name": "관리자 이병기",
    "h": "a111d974f1c7096f0f696515a5d9145cac403a44339ec6f7d2f04d2e98b4f9fe",
    "on": true
-  },
-  {
-   "id": "teststaff",
-   "name": "시험 직원",
-   "h": "c06f948d086e6b69dee09d9429e56e9ed10692f9efd773c94fa2e68fffd02ff9",
-   "on": true,
-   "role": "staff"
   }
  ]
 }
