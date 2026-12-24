@@ -1112,7 +1112,7 @@ async function checkCode(code){
   }catch(e){ return {r:'net'}; }
   const hh = await sha(code);
   const u = (acc.users || []).find(x => x.h === hh);
-  return !u ? {r:'none'} : u.on ? {r:'ok', name:u.name, role:(u.id === 'owner' || u.role === 'admin') ? 'admin' : 'staff'} : {r:'off'};
+  return !u ? {r:'none'} : u.on ? {r:'ok', name:u.name, boss:u.id === 'owner', role:(u.id === 'owner' || u.role === 'admin') ? 'admin' : 'staff'} : {r:'off'};
 }
 function sheet(){
   let g = $('#gate');
@@ -1146,7 +1146,7 @@ function lock(msg){
       $('#gB').disabled = true; $('#gM').style.color = '#6b5a4c'; $('#gM').textContent = '확인 중입니다…';
       const res = await checkCode(code);
       $('#gM').style.color = '#c0392b';
-      if(res.r === 'ok'){ localStorage.setItem(AK, JSON.stringify({code, name:res.name, role:res.role, okAt:Date.now()})); g.remove(); done(); return; }
+      if(res.r === 'ok'){ localStorage.setItem(AK, JSON.stringify({code, name:res.name, role:res.role, boss:res.boss, okAt:Date.now()})); g.remove(); done(); return; }
       $('#gB').disabled = false;
       $('#gM').textContent = res.r === 'off' ? '사용이 중지된 코드입니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '인터넷 연결을 확인한 뒤 다시 눌러 주세요.' : '등록되지 않은 코드입니다.';
     };
@@ -1158,7 +1158,7 @@ async function gate(){
   const saved = jget(AK, null);
   if(!saved) return lock('');
   const res = await checkCode(saved.code);
-  if(res.r === 'ok'){ saved.okAt = Date.now(); saved.role = res.role; localStorage.setItem(AK, JSON.stringify(saved)); return; }
+  if(res.r === 'ok'){ saved.okAt = Date.now(); saved.role = res.role; saved.boss = res.boss; localStorage.setItem(AK, JSON.stringify(saved)); return; }
   if(res.r === 'net' && Date.now() - saved.okAt < GRACE) return;
   if(res.r !== 'net') localStorage.removeItem(AK);
   return lock(res.r === 'off' ? '사용이 중지되었습니다. 관리자에게 문의해 주세요.' : res.r === 'net' ? '오랫동안 인터넷에 연결하지 않아 확인이 필요합니다. 연결 후 코드를 다시 입력해 주세요.' : '초대 코드를 다시 입력해 주세요.');
@@ -1167,7 +1167,7 @@ document.addEventListener('visibilitychange', async () => {   // 앱으로 돌�
   const s = jget(AK, null);
   if(document.hidden || !s || $('#gate')) return;
   const res = await checkCode(s.code);
-  if(res.r === 'ok'){ s.okAt = Date.now(); s.role = res.role; localStorage.setItem(AK, JSON.stringify(s)); }
+  if(res.r === 'ok'){ s.okAt = Date.now(); s.role = res.role; s.boss = res.boss; localStorage.setItem(AK, JSON.stringify(s)); }
   else if(res.r === 'off' || res.r === 'none'){ localStorage.removeItem(AK); location.reload(); }
 });
 
@@ -1350,11 +1350,11 @@ function adminPanel(){
   const g = sheet();
   g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:14px">관리자 화면</div>
     ${jget(AK,null) ? `<button id="mJ" style="${GBTN};margin-bottom:8px">작업 목록 (직원 작업 보기)</button>` : ''}
-    <button id="mP" style="${GBTN};background:#55504b;margin-bottom:8px">사람·코드 관리</button>
+    ${!jget(AK,null) || jget(AK,null).boss || localStorage.getItem(ATK) ? `<button id="mP" style="${GBTN};background:#55504b;margin-bottom:8px">사람·코드 관리</button>` : ''}
     <button id="mX" style="${GBTN};background:#eee;color:#333">닫기</button></div>`;
   $('#mX').onclick = () => g.remove();
   if($('#mJ')) $('#mJ').onclick = () => jobsPanel(() => adminPanel());
-  $('#mP').onclick = () => peoplePanel();
+  if($('#mP')) $('#mP').onclick = () => peoplePanel();
 }
 function peoplePanel(){
   const g = sheet();
@@ -1384,13 +1384,13 @@ function peoplePanel(){
     try{ acc = (await ghRead(tok())).acc; }catch(e){ localStorage.removeItem(ATK); return askToken(e.message); }
     const codes = jget(ACODES, {});
     const rows = (acc.users || []).map(u => `<div style="border:1px solid #f1c9a8;border-radius:14px;padding:12px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(u.name)}</b> <span style="font-size:12px;font-weight:800;color:#c4510a">${(u.id === 'owner' || u.role === 'admin') ? '관리자' : '직원'}</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">${esc(u.name)}</b> <span style="font-size:12px;font-weight:800;color:#c4510a">${u.id === 'owner' ? '최고 관리자' : u.role === 'admin' ? '관리자' : '직원'}</span>
         <span style="font-weight:800;font-size:14px;color:${u.on ? '#1e8e3e' : '#c0392b'}">${u.on ? '● 사용 중' : '● 차단됨'}</span></div>
-      <div style="display:flex;gap:6px;margin-top:10px">
+      ${u.id === 'owner' ? '<div style="font-size:13px;color:#6b5a4c;margin-top:8px">모든 사람을 관리합니다. 누구도 차단하거나 삭제할 수 없습니다.</div>' : `<div style="display:flex;gap:6px;margin-top:10px">
         <button data-a="tg" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:${u.on ? '#c0392b' : '#1e8e3e'}">${u.on ? '차단하기' : '다시 허용'}</button>
         <button data-a="rl" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#3a6ea5">${u.role === 'admin' ? '직원으로' : '관리자로'}</button>
         <button data-a="cd" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#1e8e3e">보내기</button>
-        <button data-a="rm" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#999">삭제</button></div></div>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 등록된 사람이 없습니다.</div>';
+        <button data-a="rm" data-id="${u.id}" style="${GBTN};font-size:14px;padding:10px;background:#999">삭제</button></div>`}</div>`).join('') || '<div style="text-align:center;color:#8a8580;margin:12px 0">아직 등록된 사람이 없습니다.</div>';
     g.innerHTML = `<div style="${GCARD}"><div style="font-size:20px;font-weight:900;color:#f26b0f;text-align:center;margin-bottom:4px">관리자 화면</div>
       <div style="text-align:center;font-size:13px;color:#6b5a4c;margin-bottom:14px">차단하면 그 사람은 앱을 열 때 바로 잠깁니다.</div>
       <div id="aN" style="color:#1e8e3e;font-weight:700;font-size:14px;min-height:18px;margin-bottom:8px;text-align:center">${esc(note||'')}</div>
@@ -1449,7 +1449,7 @@ function peoplePanel(){
       if(a === 'rm' && !confirm(u.name + '님을 삭제할까요?')) return;
       b.disabled = true;
       try{
-        await mutate(x => { const t = x.users.find(y => y.id === id); if(!t) return; if(a === 'tg') t.on = !t.on; else if(a === 'rl') t.role = t.role === 'admin' ? 'staff' : 'admin'; else x.users = x.users.filter(y => y.id !== id); }, a === 'tg' || a === 'rl' ? '권한 변경' : '팀원 삭제');
+        await mutate(x => { const t = x.users.find(y => y.id === id); if(!t || id === 'owner') return; if(a === 'tg') t.on = !t.on; else if(a === 'rl') t.role = t.role === 'admin' ? 'staff' : 'admin'; else x.users = x.users.filter(y => y.id !== id); }, a === 'tg' || a === 'rl' ? '권한 변경' : '팀원 삭제');
         await show(a === 'rl' ? u.name + '님의 종류를 바꿨습니다.' : a === 'tg' ? (u.on ? u.name + '님을 차단했습니다.' : u.name + '님을 다시 허용했습니다.') : u.name + '님을 삭제했습니다.');
       }catch(e){ b.disabled = false; err(e); }
     });
